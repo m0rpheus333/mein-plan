@@ -1,0 +1,2468 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mein Plan</title>
+<meta name="description" content="Persönlicher Planer mit Zielen und Tagesplan">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#151A24" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mein Plan">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<style>
+:root{
+  /* Layout: Kopfband (Gruß, Datum, KW) → Reiter → Arbeitsfläche aus Eingabemaske (links, mitlaufend) und Tabelle (rechts); am Handy einspaltig, Tabellenzeilen werden zu Karten */
+  --bg:#F1F3F7;
+  --surface:#FFFFFF;
+  --surface-2:#F7F8FB;
+  --sunken:#E8ECF2;
+  --line:#DEE3EB;
+  --line-strong:#C7CED9;
+  --ink:#141A27;
+  --ink-2:#465066;
+  --ink-3:#757F93;
+  --accent:#2747B5;            /* Königsblau, wie Füllertinte */
+  --accent-hover:#1D3891;
+  --accent-ink:#FFFFFF;
+  --accent-soft:#E2E8FA;
+  --mark-bg:#FFE45C;           /* Textmarker für „heute“ und „jetzt“ */
+  --mark-ink:#141A27;
+  --ok:#14794B; --ok-soft:#DBF1E5;
+  --warn:#9C5B00; --warn-soft:#FBEBD2;
+  --bad:#B92C39; --bad-soft:#FADFE2;
+  --toast-bg:#141A27; --toast-ink:#F1F3F7; --toast-action:#FFE45C;
+  --h0-bg:#E2E8FA; --h0-fg:#2A43A0;
+  --h1-bg:#D9F0E9; --h1-fg:#146B55;
+  --h2-bg:#FAE6D4; --h2-fg:#93480F;
+  --h3-bg:#EDE2F7; --h3-fg:#673791;
+  --h4-bg:#FBE1E9; --h4-fg:#9E2850;
+  --h5-bg:#E8EDD6; --h5-fg:#4F6217;
+  --shadow:0 1px 2px rgba(20,26,39,.06),0 8px 24px rgba(20,26,39,.07);
+  --font-display:"Bricolage Grotesque","Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;
+  --font-body:"Inter","Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif;
+  --font-mono:"IBM Plex Mono","Cascadia Mono",Consolas,ui-monospace,monospace;
+  --r-sm:6px;
+  --r-md:10px;
+  --hour:44px;
+  --grid-half:#EEF1F6;
+  --today-col:#F5F7FE;
+  --scrim:rgba(20,26,39,.42);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0D1118; --surface:#151A24; --surface-2:#191F2B; --sunken:#10141C; --line:#262E3D; --line-strong:#364053;
+    --ink:#E6EAF2; --ink-2:#A6AFC0; --ink-3:#768094;
+    --accent:#8CA3FF; --accent-hover:#A9BAFF; --accent-ink:#0D1118; --accent-soft:#1D2646;
+    --mark-bg:rgba(232,198,58,.30); --mark-ink:#F5E7A8;
+    --ok:#4CC38A; --ok-soft:#12301F; --warn:#E3A447; --warn-soft:#33250E; --bad:#F2737E; --bad-soft:#3A151B;
+    --toast-bg:#E6EAF2; --toast-ink:#0D1118; --toast-action:#2747B5;
+    --h0-bg:#1D2646; --h0-fg:#AABBFF; --h1-bg:#112E27; --h1-fg:#72D6B9; --h2-bg:#35220E; --h2-fg:#F2B47E;
+    --h3-bg:#291C3A; --h3-fg:#CFA9F1; --h4-bg:#3A1725; --h4-fg:#F59DBA; --h5-bg:#252C11; --h5-fg:#C4D780;
+    --shadow:0 1px 2px rgba(0,0,0,.35),0 10px 28px rgba(0,0,0,.3);
+    --grid-half:#1B212C; --today-col:#171D2D; --scrim:rgba(0,0,0,.6);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0D1118; --surface:#151A24; --surface-2:#191F2B; --sunken:#10141C; --line:#262E3D; --line-strong:#364053;
+  --ink:#E6EAF2; --ink-2:#A6AFC0; --ink-3:#768094;
+  --accent:#8CA3FF; --accent-hover:#A9BAFF; --accent-ink:#0D1118; --accent-soft:#1D2646;
+  --mark-bg:rgba(232,198,58,.30); --mark-ink:#F5E7A8;
+  --ok:#4CC38A; --ok-soft:#12301F; --warn:#E3A447; --warn-soft:#33250E; --bad:#F2737E; --bad-soft:#3A151B;
+  --toast-bg:#E6EAF2; --toast-ink:#0D1118; --toast-action:#2747B5;
+  --h0-bg:#1D2646; --h0-fg:#AABBFF; --h1-bg:#112E27; --h1-fg:#72D6B9; --h2-bg:#35220E; --h2-fg:#F2B47E;
+  --h3-bg:#291C3A; --h3-fg:#CFA9F1; --h4-bg:#3A1725; --h4-fg:#F59DBA; --h5-bg:#252C11; --h5-fg:#C4D780;
+  --shadow:0 1px 2px rgba(0,0,0,.35),0 10px 28px rgba(0,0,0,.3);
+  --grid-half:#1B212C; --today-col:#171D2D; --scrim:rgba(0,0,0,.6);
+  color-scheme:dark;
+}
+:root[data-theme="light"]{color-scheme:light}
+
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.5 var(--font-body);-webkit-font-smoothing:antialiased}
+[hidden]{display:none!important}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3{text-wrap:balance}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.wrap{max-width:1320px;margin-inline:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+@media (min-width:900px){.wrap{padding-left:max(32px,env(safe-area-inset-left,0px));padding-right:max(32px,env(safe-area-inset-right,0px))}}
+.ico{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- Kopf ---------- */
+.top{background:var(--surface);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
+main[inert]{opacity:.55;transition:opacity .2s}
+.top-inner{display:flex;align-items:flex-end;justify-content:space-between;gap:16px 24px;flex-wrap:wrap;padding-block:24px 12px}
+.brand{min-width:0}
+.greet{margin:0 0 2px;font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.brand h1{margin:0;font:700 32px/1.1 var(--font-display);letter-spacing:-.02em}
+.today-line{margin:8px 0 0;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;color:var(--ink-2);font-size:14px}
+.kw{font:500 12.5px/1 var(--font-mono);padding:4px 7px;border-radius:3px;background:var(--mark-bg);color:var(--mark-ink)}
+.top-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.save-state{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:var(--ink-3);margin-right:4px}
+.save-state::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--ok)}
+.save-state.warn{color:var(--warn)}
+.save-state.warn::before{background:var(--warn)}
+.tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{appearance:none;background:none;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;padding:10px 14px 12px;font-size:14.5px;font-weight:600;color:var(--ink-2);cursor:pointer;display:inline-flex;align-items:center;gap:8px;white-space:nowrap;transition:color .15s,border-color .15s}
+.tab:hover{color:var(--ink)}
+.tab[aria-selected="true"]{color:var(--accent);border-bottom-color:var(--accent)}
+.count{font:500 12px/1 var(--font-mono);padding:3px 7px;border-radius:99px;background:var(--sunken);color:var(--ink-2)}
+.tab[aria-selected="true"] .count{background:var(--accent-soft);color:var(--accent)}
+
+/* ---------- Bausteine ---------- */
+main.wrap{display:grid;gap:20px;padding-block:24px 56px}
+.view{display:grid;gap:20px;min-width:0}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);min-width:0}
+.panel-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;padding:16px 18px 0}
+.panel-head h2{margin:0;font:700 19px/1.2 var(--font-display);letter-spacing:-.01em}
+.panel-head .sub{font-size:13px;color:var(--ink-3);font-weight:500}
+.link{color:var(--accent);text-decoration:none;font-weight:600;font-size:13.5px}
+.link:hover{text-decoration:underline}
+.muted{color:var(--ink-3)}
+
+.btn{appearance:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 16px;border-radius:var(--r-sm);border:1px solid transparent;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap;text-decoration:none;transition:background .15s,border-color .15s,color .15s}
+.btn.primary{background:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{background:var(--accent-hover)}
+.btn.ghost{background:var(--surface);border-color:var(--line-strong);color:var(--ink)}
+.btn.ghost:hover{background:var(--surface-2);border-color:var(--ink-3)}
+.btn.quiet{background:transparent;color:var(--ink-2)}
+.btn.quiet:hover{color:var(--ink);background:var(--sunken)}
+.btn.sm{height:34px;padding:0 12px;font-size:13.5px}
+.btn:disabled{opacity:.45;cursor:default}
+.btn .ico{width:17px;height:17px}
+.icon-btn{appearance:none;display:inline-grid;place-items:center;width:34px;height:34px;padding:0;border-radius:var(--r-sm);border:1px solid var(--line);background:var(--surface);color:var(--ink-2);cursor:pointer;transition:color .15s,border-color .15s,background .15s}
+.icon-btn:hover{color:var(--ink);border-color:var(--line-strong);background:var(--surface-2)}
+.icon-btn.danger:hover{color:var(--bad);border-color:var(--bad)}
+.icon-btn.sm{width:30px;height:30px}
+.icon-btn.sm .ico{width:16px;height:16px}
+.icon-btn.xs{width:24px;height:24px;border-radius:5px}
+.icon-btn.xs .ico{width:13px;height:13px;stroke-width:2.2}
+:is(.btn,.icon-btn,.tab,.wd,a,.th-sort,.ag-title,.menu-list button):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.chip{display:inline-flex;align-items:center;height:24px;padding:0 9px;border-radius:99px;font-size:12.5px;font-weight:600;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.hue-0{background:var(--h0-bg);color:var(--h0-fg)}
+.hue-1{background:var(--h1-bg);color:var(--h1-fg)}
+.hue-2{background:var(--h2-bg);color:var(--h2-fg)}
+.hue-3{background:var(--h3-bg);color:var(--h3-fg)}
+.hue-4{background:var(--h4-bg);color:var(--h4-fg)}
+.hue-5{background:var(--h5-bg);color:var(--h5-fg)}
+.hue-n{background:var(--sunken);color:var(--ink-2)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;flex:none;background:var(--c,currentColor)}
+.p-hoch{--c:var(--bad)}
+.p-mittel{--c:var(--warn)}
+.p-niedrig{--c:var(--ink-3)}
+.prio{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;color:var(--ink-2);white-space:nowrap}
+.badge-demo{display:inline-block;font-size:10.5px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-3);border:1px solid var(--line-strong);border-radius:4px;padding:0 5px;margin-left:8px;vertical-align:2px;line-height:16px}
+.bar{height:6px;border-radius:99px;background:var(--sunken);overflow:hidden}
+.bar>i{display:block;height:100%;width:0;background:var(--accent);border-radius:inherit;transition:width .35s ease}
+.bar.ok>i{background:var(--ok)}
+.time{font:500 13px/1.6 var(--font-mono);font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--ink)}
+.time.none{color:var(--ink-3);font-family:var(--font-body);font-size:12.5px}
+.is-now .time{background:linear-gradient(transparent 52%,var(--mark-bg) 52%,var(--mark-bg) 94%,transparent 94%);padding-inline:2px}
+.check{width:18px;height:18px;margin:2px 0 0;accent-color:var(--accent);cursor:pointer;flex:none}
+
+/* ---------- Hinweis Beispiele ---------- */
+.notice{display:flex;justify-content:space-between;align-items:center;gap:12px 16px;flex-wrap:wrap;padding:12px 14px 12px 16px;border:1px dashed var(--line-strong);border-radius:var(--r-md);background:var(--surface-2);font-size:14px;color:var(--ink-2)}
+.notice p{margin:0;min-width:0;flex:1 1 320px}
+.notice b{color:var(--ink)}
+.notice .acts{display:flex;gap:8px;flex-wrap:wrap}
+.notice .txt{flex:1 1 320px;min-width:0;display:grid;gap:6px}
+.notice ol,.s-steps{margin:0;padding-left:20px;display:grid;gap:4px}
+.s-steps{gap:8px;font-size:14.5px;line-height:1.5}
+.s-steps b{color:var(--ink)}
+
+/* ---------- Übersicht ---------- */
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media (max-width:960px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);padding:16px 18px;display:grid;gap:6px;align-content:start;min-width:0}
+.stat-label{font-size:11.5px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-3)}
+.stat-value{font:700 30px/1.1 var(--font-display);letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.stat-value.text{font-size:18px;line-height:1.3;overflow-wrap:break-word}
+.stat-sub{font-size:13px;color:var(--ink-3)}
+.stat .bar{margin-top:4px}
+.ov-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:900px){.ov-grid{grid-template-columns:minmax(0,1fr)}}
+.quick{display:flex;gap:8px;padding:14px 18px 6px}
+.quick .inp{flex:1;min-width:0}
+.agenda{list-style:none;margin:0;padding:4px 8px 10px}
+.ag{display:flex;align-items:flex-start;gap:12px;padding:10px;border-radius:var(--r-sm)}
+.ag+.ag{border-top:1px solid var(--line);border-radius:0}
+.ag-main{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px}
+.ag .time{min-width:92px}
+.ag-title{appearance:none;background:none;border:0;padding:0;text-align:left;font-size:14.5px;font-weight:500;color:var(--ink);cursor:pointer;min-width:0;overflow-wrap:break-word}
+.ag-title:hover{text-decoration:underline;text-decoration-color:var(--ink-3)}
+.ag.done .ag-title{text-decoration:line-through;color:var(--ink-3)}
+.ag.done .time{color:var(--ink-3)}
+.ag .chip{margin-top:1px}
+.ag-empty{padding:18px 10px;color:var(--ink-3);font-size:14px;list-style:none}
+.glance{list-style:none;margin:0;padding:14px 18px 18px;display:grid;gap:16px}
+.gl{display:grid;gap:7px}
+.gl-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.gl-title{color:var(--ink);text-decoration:none;font-weight:600;font-size:14.5px;min-width:0;overflow-wrap:break-word}
+.gl-title:hover{text-decoration:underline;text-decoration-color:var(--ink-3)}
+.gl-meta{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:12.5px;color:var(--ink-3)}
+.gl-meta .bad{color:var(--bad);font-weight:600}
+.gl-meta .warn{color:var(--warn);font-weight:600}
+.pct{font:500 13px/1 var(--font-mono);font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--ink)}
+
+/* ---------- Tagesleiste ---------- */
+.daybar{display:grid;gap:14px}
+.daynav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.daytitle{flex:1 1 220px;min-width:0;padding-inline:6px}
+.daytitle h2{margin:0;font:700 26px/1.15 var(--font-display);letter-spacing:-.015em}
+.daysub{font-size:13px;color:var(--ink-3);margin-top:2px}
+.inp.date-pick{width:auto;height:34px;font-size:13px}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.wd{appearance:none;border:1px solid var(--line);background:var(--surface);border-radius:var(--r-sm);padding:8px 4px 9px;display:grid;justify-items:center;gap:3px;cursor:pointer;color:var(--ink-2);min-width:0;transition:border-color .15s,background .15s}
+.wd:hover{border-color:var(--line-strong)}
+.wd-name{font-size:11px;font-weight:600;letter-spacing:.07em;text-transform:uppercase}
+.wd-num{font:500 18px/1.15 var(--font-mono);color:var(--ink);padding-inline:3px}
+.wd.today .wd-num{background:linear-gradient(transparent 48%,var(--mark-bg) 48%,var(--mark-bg) 92%,transparent 92%)}
+.wd-count{font:400 11px/1 var(--font-mono);color:var(--ink-3);min-height:11px}
+.wd.weekend{background:var(--surface-2)}
+.wd[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.wd[aria-pressed="true"] .wd-count{color:var(--accent)}
+
+/* ---------- Arbeitsfläche: Maske + Tabelle ---------- */
+.workspace{display:grid;grid-template-columns:310px minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:1023px){.workspace{grid-template-columns:minmax(0,1fr)}}
+.form-panel{position:sticky;top:16px;box-shadow:var(--shadow)}
+@media (max-width:1023px){.form-panel{position:static}}
+.form{display:grid;gap:15px;padding:18px}
+.form-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:-18px -18px 2px;padding:14px 18px;border-bottom:1px solid var(--line);border-radius:var(--r-md) var(--r-md) 0 0;background:var(--surface-2)}
+.form-head h3{margin:0;font:700 18px/1.2 var(--font-display);letter-spacing:-.01em}
+.form-hint{font-size:12.5px;color:var(--ink-3)}
+.form-panel.editing .form-head{background:var(--accent-soft)}
+.form-panel.editing .form-head h3{color:var(--accent)}
+.field{display:grid;gap:6px;min-width:0}
+.lbl,.field>label{font-size:13px;font-weight:600;color:var(--ink-2)}
+.req{color:var(--bad);font-weight:600}
+.opt{font-weight:400;color:var(--ink-3)}
+.row-2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.inp{width:100%;height:40px;padding:0 12px;border:1px solid var(--line-strong);border-radius:var(--r-sm);background:var(--surface);color:var(--ink);font-size:14.5px;transition:border-color .15s,box-shadow .15s}
+textarea.inp{height:auto;min-height:74px;padding:10px 12px;resize:vertical;line-height:1.45}
+.inp::placeholder{color:var(--ink-3)}
+.inp:hover{border-color:var(--ink-3)}
+.inp:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.inp[aria-invalid="true"]{border-color:var(--bad);box-shadow:0 0 0 3px var(--bad-soft)}
+.inp.mono{font-family:var(--font-mono);font-size:14px}
+.select{position:relative}
+.select select{appearance:none;padding-right:36px;cursor:pointer}
+.select::after{content:"";position:absolute;right:15px;top:50%;width:7px;height:7px;border-right:1.7px solid var(--ink-2);border-bottom:1.7px solid var(--ink-2);transform:translateY(-70%) rotate(45deg);pointer-events:none}
+.field-error{margin:0;font-size:12.5px;font-weight:500;color:var(--bad)}
+.hint{margin:0;font-size:12px;color:var(--ink-3)}
+.seg{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:3px;padding:3px;background:var(--sunken);border:1px solid var(--line);border-radius:var(--r-sm)}
+.seg input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.seg label{display:flex;align-items:center;justify-content:center;gap:7px;height:32px;padding-inline:8px;border-radius:4px;font-size:13px;font-weight:600;color:var(--ink-2);cursor:pointer;white-space:nowrap;transition:background .15s,color .15s}
+.seg label:hover{color:var(--ink)}
+.seg input:checked+label{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.14)}
+.seg input:focus-visible+label{outline:2px solid var(--accent);outline-offset:1px}
+.seg.sm{display:inline-grid;grid-auto-columns:auto;max-width:100%;overflow-x:auto;scrollbar-width:none}
+.seg.sm label{height:28px;font-size:12.5px;padding-inline:11px}
+.range-row{display:flex;align-items:center;gap:12px}
+.range-row input{flex:1;min-width:0;accent-color:var(--accent);height:24px;cursor:pointer}
+.range-out{font:500 14px/1 var(--font-mono);min-width:48px;text-align:right;font-variant-numeric:tabular-nums}
+.form-actions{display:flex;gap:8px;padding-top:2px}
+.form-actions .btn.primary{flex:1}
+
+/* ---------- Tabellen ---------- */
+.tools{display:flex;align-items:center;gap:10px 12px;flex-wrap:wrap;padding:14px 16px;border-bottom:1px solid var(--line)}
+.search{position:relative;flex:1 1 220px;min-width:0}
+.search .ico{position:absolute;left:11px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--ink-3);pointer-events:none}
+.search .inp{height:36px;padding-left:34px;font-size:14px}
+.tools-meta{font-size:13px;color:var(--ink-3);white-space:nowrap}
+.tbl-wrap{overflow-x:auto}
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.task-tbl{min-width:680px}
+.goal-tbl{min-width:860px}
+.tbl th{text-align:left;font-size:11.5px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-3);padding:10px;background:var(--surface-2);border-bottom:1px solid var(--line);white-space:nowrap}
+.tbl td{padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl tbody tr:last-child td{border-bottom:0}
+.tbl tbody tr:hover td{background:var(--surface-2)}
+.tbl tr.is-editing td,.tbl tr.is-editing:hover td{background:var(--accent-soft)}
+.tbl tr.flash td{animation:flash 1.8s ease-out}
+@keyframes flash{0%,35%{background:var(--mark-bg)}100%{background:transparent}}
+.c-check{width:44px}
+.c-time{width:118px}
+.c-act{width:76px;text-align:right;padding-left:4px!important}
+.acts{display:inline-flex;gap:4px}
+.t-title{font-weight:600;color:var(--ink);overflow-wrap:break-word}
+.t-note{margin-top:2px;font-size:13px;color:var(--ink-3);overflow-wrap:break-word;white-space:pre-line}
+.is-done .t-title{text-decoration:line-through;text-decoration-color:var(--ink-3);color:var(--ink-3)}
+.is-done .time{color:var(--ink-3)}
+.goal-link{color:var(--accent);text-decoration:none;font-size:13.5px;font-weight:500;overflow-wrap:break-word}
+.goal-link:hover{text-decoration:underline}
+.th-sort{appearance:none;background:none;border:0;padding:0;font:inherit;letter-spacing:inherit;text-transform:inherit;color:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
+.th-sort:hover{color:var(--ink)}
+th[aria-sort] .th-sort{color:var(--ink)}
+.arr{font-size:9px;opacity:.8}
+.g-linked{margin-top:5px;font-size:12px;font-weight:500;color:var(--accent)}
+.hor{margin-top:5px;font-size:12px;color:var(--ink-3)}
+.due{display:grid;gap:2px;white-space:nowrap}
+.due .d{font:500 13px/1.5 var(--font-mono);font-variant-numeric:tabular-nums}
+.due .s{font-size:12px;color:var(--ink-3)}
+.due.bad .s{color:var(--bad);font-weight:600}
+.due.warn .s{color:var(--warn);font-weight:600}
+.due.ok .s{color:var(--ok)}
+.prog{display:flex;align-items:center;gap:5px;min-width:140px}
+.prog .bar{flex:1;min-width:40px;height:8px}
+.prog .pct{min-width:38px;text-align:right}
+.status{position:relative;display:inline-flex;border-radius:99px}
+.status select{appearance:none;border:0;background:transparent;color:inherit;height:26px;padding:0 26px 0 11px;border-radius:99px;font-size:12.5px;font-weight:600;cursor:pointer}
+.status select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.status::after{content:"";position:absolute;right:11px;top:50%;width:5px;height:5px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:translateY(-70%) rotate(45deg);pointer-events:none}
+.status option{background:var(--surface);color:var(--ink)}
+.st-offen{background:var(--sunken);color:var(--ink-2);box-shadow:inset 0 0 0 1px var(--line)}
+.st-aktiv{background:var(--accent-soft);color:var(--accent)}
+.st-erreicht{background:var(--ok-soft);color:var(--ok)}
+.st-pausiert{background:var(--warn-soft);color:var(--warn)}
+.is-reached .t-title{color:var(--ink-2)}
+.c-next{max-width:220px;overflow-wrap:break-word;color:var(--ink-2)}
+@media (min-width:681px){
+  .goal-tbl .c-goal{min-width:210px}
+  .goal-tbl .c-next{min-width:130px}
+  .task-tbl .c-title{min-width:200px}
+}
+.empty{display:grid;justify-items:center;gap:6px;padding:44px 20px;text-align:center;color:var(--ink-3);font-size:14px}
+.empty b{font:700 17px/1.3 var(--font-display);color:var(--ink)}
+
+/* ---------- Freie Notizen ---------- */
+.notes{display:grid;gap:8px;padding:16px;border-top:1px solid var(--line);background:var(--surface-2);border-radius:0 0 var(--r-md) var(--r-md)}
+.notes-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.notes-head label{font-size:13px;font-weight:600;color:var(--ink-2)}
+.notes textarea,.dotted{min-height:120px;line-height:24px;padding:8px 14px;background-color:var(--surface);background-image:radial-gradient(circle,var(--line-strong) 1px,transparent 1.3px);background-size:24px 24px;background-position:2px 18px;background-attachment:local}
+
+/* ---------- Menü & Meldung ---------- */
+.menu{position:relative}
+.menu-list{position:absolute;right:0;top:calc(100% + 6px);z-index:40;min-width:270px;display:grid;padding:6px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);box-shadow:var(--shadow)}
+.menu-list button{appearance:none;display:flex;align-items:center;gap:10px;padding:9px 10px;border:0;border-radius:var(--r-sm);background:none;color:var(--ink);font-size:14px;text-align:left;cursor:pointer}
+.menu-list button:hover{background:var(--surface-2)}
+.menu-list .ico{color:var(--ink-3)}
+.menu-list small{margin-left:auto;font:400 11.5px var(--font-mono);color:var(--ink-3)}
+.menu-sep{height:1px;margin:4px 6px;background:var(--line)}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:60;display:flex;align-items:center;gap:12px;max-width:calc(100vw - 32px);padding:10px 10px 10px 16px;border-radius:var(--r-sm);background:var(--toast-bg);color:var(--toast-ink);font-size:14px;box-shadow:var(--shadow);opacity:0;transform:translate(-50%,10px);transition:opacity .2s,transform .2s}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast button{appearance:none;border:0;background:transparent;color:var(--toast-action);font-weight:700;padding:6px 8px;border-radius:4px;cursor:pointer;white-space:nowrap}
+.toast button:focus-visible{outline:2px solid var(--toast-action)}
+.foot{margin:4px 0 0;font-size:12.5px;color:var(--ink-3);max-width:70ch}
+
+/* ---------- Wochenplan ---------- */
+.wk-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,400px);gap:16px 24px;align-items:end}
+@media (max-width:900px){.wk-top{grid-template-columns:minmax(0,1fr)}}
+.wk-head{display:grid;gap:8px;min-width:0}
+.wk-hint{margin:0;padding-inline:6px;font-size:13px;color:var(--ink-3)}
+.wk-focus{display:grid;gap:6px;min-width:0}
+.wk-focus .notes-head label{font-size:13px;font-weight:600;color:var(--ink-2)}
+.wk-focus textarea{min-height:120px;max-height:300px;field-sizing:content}
+.wk-panel{overflow:hidden}
+.wk-scroll{overflow-x:auto}
+.wk-grid{display:grid;grid-template-columns:54px repeat(7,minmax(98px,1fr));min-width:740px;-webkit-user-select:none;user-select:none}
+.wk-corner{background:var(--surface-2);border-bottom:1px solid var(--line)}
+.wk-dh{display:flex;align-items:center;gap:6px;padding:9px 8px;background:var(--surface-2);border-bottom:1px solid var(--line);border-left:1px solid var(--line);min-width:0}
+.wk-dname{appearance:none;background:none;border:0;padding:0 2px;display:grid;text-align:left;cursor:pointer;color:var(--ink-2);border-radius:4px}
+.wk-dname:hover .wk-dnum{text-decoration:underline;text-decoration-color:var(--ink-3)}
+.wk-dname:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wk-dnum{font:500 15px/1.25 var(--font-mono);color:var(--ink);padding-inline:2px}
+.wk-dh.today .wk-dnum{background:linear-gradient(transparent 50%,var(--mark-bg) 50%,var(--mark-bg) 92%,transparent 92%)}
+.wk-dh.today .wd-name{color:var(--accent)}
+.wk-dcount{margin-left:auto;font:400 11px/1 var(--font-mono);color:var(--ink-3);white-space:nowrap}
+.wk-adlabel{padding:6px 8px 6px 0;font-size:10.5px;line-height:1.2;color:var(--ink-3);text-align:right;border-bottom:1px solid var(--line-strong)}
+.wk-allday{display:grid;gap:3px;align-content:start;min-height:34px;padding:4px;border-left:1px solid var(--line);border-bottom:1px solid var(--line-strong);min-width:0}
+.wk-allday.weekend,.wk-col.weekend{background-color:var(--surface-2)}
+.wk-chip{appearance:none;border:0;border-radius:4px;padding:3px 6px;font-size:12px;font-weight:600;text-align:left;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.wk-chip.done{opacity:.55;text-decoration:line-through}
+.wk-chip:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.wk-times{display:grid;grid-auto-rows:var(--hour)}
+.wk-times span{font:400 11px/1 var(--font-mono);color:var(--ink-3);text-align:right;padding-right:8px;transform:translateY(-6px)}
+.wk-times span:first-child{transform:translateY(3px)}
+.wk-col{position:relative;height:calc(var(--rows,15) * var(--hour));border-left:1px solid var(--line);cursor:cell;background-image:linear-gradient(to bottom,var(--line) 1px,transparent 1px),linear-gradient(to bottom,var(--grid-half) 1px,transparent 1px);background-size:100% var(--hour),100% calc(var(--hour) / 2)}
+.wk-col.today{background-color:var(--today-col)}
+.wk-ev{position:absolute;appearance:none;margin:0;border:0;padding:4px 6px;border-radius:5px;display:flex;flex-direction:column;gap:1px;text-align:left;overflow:hidden;cursor:grab;touch-action:none;z-index:1;box-shadow:0 0 0 1px var(--surface);transition:box-shadow .15s}
+.wk-ev:hover{box-shadow:0 0 0 1px var(--surface),inset 0 0 0 1.5px currentColor}
+.wk-ev:focus-visible{outline:2px solid var(--accent);outline-offset:1px;z-index:4}
+.wk-time{font:500 11px/1.2 var(--font-mono);opacity:.85;white-space:nowrap}
+.wk-title{font-size:12.5px;font-weight:600;line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow-wrap:break-word}
+.wk-ev.short{flex-direction:row;align-items:baseline;gap:6px;padding-block:2px}
+.wk-ev.short .wk-title{display:block;white-space:nowrap;text-overflow:ellipsis;min-width:0}
+.wk-ev.done{opacity:.55}
+.wk-ev.done .wk-title{text-decoration:line-through}
+.wk-ev.is-now{box-shadow:0 0 0 2px var(--mark-bg)}
+.wk-ev.dragging{z-index:6;cursor:grabbing;opacity:.94;box-shadow:var(--shadow);transition:none}
+.wk-ev.flash{animation:evflash 1.8s ease-out}
+@keyframes evflash{0%,40%{box-shadow:0 0 0 3px var(--accent)}100%{box-shadow:0 0 0 1px var(--surface)}}
+.wk-nowline{position:absolute;left:0;right:0;height:2px;background:var(--bad);z-index:3;pointer-events:none}
+.wk-nowline::before{content:"";position:absolute;left:-4px;top:-3px;width:8px;height:8px;border-radius:50%;background:var(--bad)}
+.wk-ghost{position:absolute;left:2px;right:2px;z-index:2;pointer-events:none;border-radius:5px;background:var(--accent-soft);border:1.5px dashed var(--accent);padding:3px 6px;font:500 11px/1.2 var(--font-mono);color:var(--accent)}
+.wk-resize{position:absolute;left:0;right:0;bottom:0;height:7px;cursor:ns-resize}
+.wk-grid.is-move,.wk-grid.is-move *{cursor:grabbing}
+.wk-grid.is-resize,.wk-grid.is-resize *{cursor:ns-resize}
+.wk-grid.is-select,.wk-grid.is-select *{cursor:cell}
+.wk-hint .only-mob{display:none}
+.wk-list{display:none}
+@media (max-width:859px){
+  .wk-panel{display:none}
+  .wk-list{display:grid;gap:10px}
+  .wk-hint .only-desk{display:none}
+  .wk-hint .only-mob{display:inline}
+}
+.wl-day{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);padding:12px 14px}
+.wl-day.today{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.wl-head{display:flex;align-items:center;gap:10px}
+.wl-name{appearance:none;background:none;border:0;padding:0;display:flex;align-items:baseline;gap:8px;text-align:left;cursor:pointer;color:var(--ink);min-width:0}
+.wl-wd{font:700 16px/1.2 var(--font-display)}
+.wl-date{font:500 13px var(--font-mono);color:var(--ink-3)}
+.wl-day.today .wl-date{color:var(--mark-ink);background:var(--mark-bg);padding:1px 4px;border-radius:3px}
+.wl-items{list-style:none;margin:8px 0 0;padding:0;display:grid}
+.wl-item{display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-top:1px solid var(--line)}
+.wl-open{appearance:none;background:none;border:0;padding:0;flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;text-align:left;cursor:pointer;color:var(--ink);font-size:14.5px}
+.wl-title{font-weight:500;min-width:0;overflow-wrap:break-word}
+.wl-item.done .wl-title{text-decoration:line-through;color:var(--ink-3)}
+.wl-free{margin:6px 0 0;font-size:13px;color:var(--ink-3)}
+.wl-item .check{margin-top:3px}
+.wl-open .chip{height:22px;font-size:12px}
+.wl-item.is-now .time{background:linear-gradient(transparent 52%,var(--mark-bg) 52%,var(--mark-bg) 94%,transparent 94%);padding-inline:2px}
+
+/* ---------- Dialog ---------- */
+dialog.dlg{width:min(500px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow-x:hidden;overflow-y:auto;padding:0;border:1px solid var(--line);border-radius:var(--r-md);background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
+dialog.dlg::backdrop{background:var(--scrim)}
+.dlg .form-head{position:sticky;top:0;z-index:2}
+.dlg .form-actions{flex-wrap:wrap}
+.dlg .form-actions .btn{flex:1 1 auto}
+.dlg .form-actions .btn.primary{flex:1 1 200px}
+.x-hint{margin:0;font-size:14px;line-height:1.5;color:var(--ink-2)}
+.x-text{min-height:132px;max-height:40vh;word-break:break-all}
+.x-text[readonly]{background:var(--surface-2)}
+.check-row{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;color:var(--ink-2);cursor:pointer;width:max-content}
+.btn.danger{background:transparent;border-color:var(--line-strong);color:var(--bad)}
+.btn.danger:hover{background:var(--bad-soft);border-color:var(--bad)}
+
+/* ---------- Handy: Tabellenzeilen als Karten ---------- */
+@media (max-width:680px){
+  .brand h1{font-size:28px}
+  .daytitle h2{font-size:21px}
+  .row-2{gap:10px}
+  .task-tbl,.goal-tbl{min-width:0}
+  .tbl thead{display:none}
+  .tbl,.tbl tbody{display:block}
+  .tbl tr{display:grid;gap:6px 10px;align-items:center;padding:13px 14px;border-bottom:1px solid var(--line)}
+  .tbl tbody tr:last-child{border-bottom:0}
+  .tbl td{display:block;padding:0;border:0;width:auto;max-width:none;text-align:left}
+  .tbl tbody tr:hover td,.tbl tr.is-editing td{background:none}
+  .tbl tr.is-editing{background:var(--accent-soft)}
+  .tbl tr.flash td{animation:none}
+  .tbl tr.flash{animation:flash 1.8s ease-out}
+  .tbl .dash{display:none}
+  .task-tbl tr{grid-template-columns:22px auto auto minmax(0,1fr) auto;grid-template-areas:"check title title title act" "check time time time time" "check cat prio goal goal"}
+  .task-tbl .c-check{grid-area:check;align-self:start}
+  .task-tbl .c-title{grid-area:title;align-self:start}
+  .task-tbl .c-time{grid-area:time}
+  .task-tbl .c-cat{grid-area:cat}
+  .task-tbl .c-prio{grid-area:prio}
+  .task-tbl .c-goal{grid-area:goal;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .task-tbl .c-act{grid-area:act;align-self:start}
+  .goal-tbl tr{grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"goal goal act" "area due status" "prog prog prog" "next next next"}
+  .goal-tbl .c-goal{grid-area:goal}
+  .goal-tbl .c-area{grid-area:area;min-width:0}
+  .goal-tbl .c-due{grid-area:due}
+  .goal-tbl .c-status{grid-area:status;justify-self:end}
+  .goal-tbl .c-prog{grid-area:prog}
+  .goal-tbl .c-next{grid-area:next;font-size:13px}
+  .goal-tbl .c-next:not(:empty)::before{content:"Nächster Schritt: ";font-weight:600;color:var(--ink-3)}
+  .goal-tbl .c-act{grid-area:act;align-self:start}
+  .prog{min-width:0}
+  .hor{margin-top:3px}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap top-inner">
+    <div class="brand">
+      <p class="greet" id="greet">Guten Tag</p>
+      <h1>Mein Plan</h1>
+      <p class="today-line"><span id="todayLong"></span><span class="kw" id="todayKw"></span></p>
+    </div>
+    <div class="top-actions">
+      <span class="save-state" id="saveState" role="status">Automatisch gespeichert</span>
+      <button type="button" class="btn ghost sm" id="themeBtn" data-icon="contrast"><span id="themeLabel">System</span></button>
+      <div class="menu">
+        <button type="button" class="btn ghost sm" id="dataBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="dataMenu" data-icon="data">Daten</button>
+        <div class="menu-list" id="dataMenu" role="menu" hidden>
+          <button type="button" role="menuitem" data-act="export-json" data-icon="down">Sicherung speichern <small>.json</small></button>
+          <button type="button" role="menuitem" data-act="import-json" data-icon="up">Sicherung laden …</button>
+          <div class="menu-sep" role="separator"></div>
+          <button type="button" role="menuitem" data-act="export-tasks-csv" data-icon="table">Tagesplan für Excel <small>.csv</small></button>
+          <button type="button" role="menuitem" data-act="export-goals-csv" data-icon="table">Ziele für Excel <small>.csv</small></button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <nav class="wrap tabs" role="tablist" aria-label="Bereiche">
+    <button type="button" class="tab" role="tab" id="tab-uebersicht" data-view="uebersicht" aria-controls="view-uebersicht">Übersicht</button>
+    <button type="button" class="tab" role="tab" id="tab-tagesplan" data-view="tagesplan" aria-controls="view-tagesplan">Tagesplan <span class="count" id="cntDay" title="Offene Einträge heute">0</span></button>
+    <button type="button" class="tab" role="tab" id="tab-woche" data-view="woche" aria-controls="view-woche">Woche</button>
+    <button type="button" class="tab" role="tab" id="tab-ziele" data-view="ziele" aria-controls="view-ziele">Ziele <span class="count" id="cntGoals" title="Laufende Ziele">0</span></button>
+  </nav>
+</header>
+
+<main class="wrap">
+  <div class="notice" id="installNotice" hidden>
+    <div class="txt">
+      <p><b>Auf dem iPhone als App nutzen</b> – nur so bleiben deine Einträge dauerhaft gespeichert:</p>
+      <ol>
+        <li>Tippe in Safari auf <b>Teilen</b> (das Quadrat mit dem Pfeil, je nach Ansicht im Menü „…“).</li>
+        <li>Tippe auf <b>„Zum Home-Bildschirm“</b> (eventuell etwas nach unten scrollen). Lass <b>„Als Web-App öffnen“</b> eingeschaltet und tippe auf <b>„Hinzufügen“</b>.</li>
+        <li>Öffne den Plan ab jetzt nur noch über das neue Symbol, beim ersten Mal mit Internet.</li>
+      </ol>
+      <p>Was du hier im Safari-Tab einträgst, sieht die App nicht. Löschst du das Symbol später, ist auch der Plan darin weg.</p>
+    </div>
+    <div class="acts">
+      <button type="button" class="btn ghost sm" id="installHide">Verstanden</button>
+    </div>
+  </div>
+  <div class="notice" id="demoNotice" hidden>
+    <p><b>Das sind Beispieleinträge.</b> Sie zeigen, wie Tagesplan und Ziele zusammenspielen. Entferne sie, wenn du mit deinem eigenen Plan starten willst.</p>
+    <div class="acts">
+      <button type="button" class="btn primary sm" id="demoRemove">Beispiele entfernen</button>
+      <button type="button" class="btn ghost sm" id="demoKeep">Behalten</button>
+    </div>
+  </div>
+  <div class="notice" id="welcomeNotice" hidden>
+    <p><b>Dein Plan ist noch leer.</b> Lade eine Sicherung, schau dir Beispiele an oder leg direkt los.</p>
+    <div class="acts">
+      <button type="button" class="btn primary sm" id="welcomeImport">Sicherung laden</button>
+      <button type="button" class="btn ghost sm" id="welcomeDemo">Beispiele laden</button>
+      <button type="button" class="btn quiet sm" id="welcomeSkip">Leer starten</button>
+    </div>
+  </div>
+
+  <!-- ================= Übersicht ================= -->
+  <section class="view" id="view-uebersicht" role="tabpanel" aria-labelledby="tab-uebersicht">
+    <div class="stats">
+      <div class="stat">
+        <span class="stat-label">Heute erledigt</span>
+        <span class="stat-value" id="stToday">0</span>
+        <span class="stat-sub" id="stTodaySub"></span>
+        <div class="bar"><i id="stTodayBar"></i></div>
+      </div>
+      <div class="stat">
+        <span class="stat-label">Laufende Ziele</span>
+        <span class="stat-value" id="stGoals">0</span>
+        <span class="stat-sub" id="stGoalsSub"></span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">Ø Zielfortschritt</span>
+        <span class="stat-value" id="stAvg">–</span>
+        <span class="stat-sub" id="stAvgSub">über alle laufenden Ziele</span>
+        <div class="bar"><i id="stAvgBar"></i></div>
+      </div>
+      <div class="stat">
+        <span class="stat-label">Nächste Frist</span>
+        <span class="stat-value text" id="stDue">–</span>
+        <span class="stat-sub" id="stDueSub"></span>
+      </div>
+    </div>
+
+    <div class="ov-grid">
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Heute <span class="sub" id="ovDate"></span></h2>
+          <a class="link" href="#tagesplan" data-view="tagesplan">Zum Tagesplan →</a>
+        </div>
+        <form class="quick" id="quickForm" autocomplete="off">
+          <label class="sr-only" for="quickInput">Schnell für heute eintragen</label>
+          <input class="inp" id="quickInput" type="text" maxlength="200" placeholder="Schnell eintragen, z. B. „14:30 Zahnarzt“">
+          <button type="submit" class="btn primary" data-icon="plus">Eintragen</button>
+        </form>
+        <ul class="agenda" id="todayAgenda"></ul>
+      </div>
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Ziele im Blick</h2>
+          <a class="link" href="#ziele" data-view="ziele">Alle Ziele →</a>
+        </div>
+        <ul class="glance" id="goalGlance"></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= Tagesplan ================= -->
+  <section class="view" id="view-tagesplan" role="tabpanel" aria-labelledby="tab-tagesplan" hidden>
+    <div class="daybar">
+      <div class="daynav">
+        <button type="button" class="icon-btn" id="prevDay" aria-label="Vorheriger Tag" data-icon="left"></button>
+        <button type="button" class="icon-btn" id="nextDay" aria-label="Nächster Tag" data-icon="right"></button>
+        <div class="daytitle">
+          <h2 id="dayTitle"></h2>
+          <div class="daysub" id="daySub"></div>
+        </div>
+        <button type="button" class="btn ghost sm" id="todayBtn">Heute</button>
+        <button type="button" class="btn ghost sm" id="toWeekBtn" data-icon="calendar">Ganze Woche</button>
+        <label class="sr-only" for="dayPicker">Datum wählen</label>
+        <input class="inp mono date-pick" id="dayPicker" type="date">
+      </div>
+      <div class="week" id="weekStrip" role="group" aria-label="Tage dieser Woche"></div>
+    </div>
+
+    <div class="workspace">
+      <aside class="panel form-panel" id="taskPanel" aria-labelledby="taskFormTitle">
+        <form class="form" id="taskForm" novalidate autocomplete="off">
+          <div class="form-head">
+            <h3 id="taskFormTitle">Neuer Eintrag</h3>
+            <span class="form-hint"><span class="req">*</span> Pflichtfeld</span>
+          </div>
+          <div class="field">
+            <label for="tTitle">Was steht an? <span class="req">*</span></label>
+            <input class="inp" id="tTitle" type="text" maxlength="200" placeholder="z. B. Präsentation vorbereiten" aria-describedby="tTitleErr">
+            <p class="field-error" id="tTitleErr" hidden></p>
+          </div>
+          <div class="field">
+            <label for="tDate">Datum</label>
+            <input class="inp mono" id="tDate" type="date">
+          </div>
+          <div class="row-2">
+            <div class="field">
+              <label for="tStart">Von <span class="opt">optional</span></label>
+              <input class="inp mono" id="tStart" type="time">
+            </div>
+            <div class="field">
+              <label for="tEnd">Bis</label>
+              <input class="inp mono" id="tEnd" type="time" aria-describedby="tEndErr">
+            </div>
+          </div>
+          <p class="field-error" id="tEndErr" hidden></p>
+          <div class="field">
+            <label for="tCat">Kategorie</label>
+            <input class="inp" id="tCat" type="text" list="catList" maxlength="40" placeholder="Arbeit, Privat, Termin …">
+            <datalist id="catList"></datalist>
+          </div>
+          <div class="field">
+            <span class="lbl" id="tPrioLbl">Priorität</span>
+            <div class="seg" role="radiogroup" aria-labelledby="tPrioLbl">
+              <input type="radio" name="tPrio" id="tPrioH" value="hoch"><label for="tPrioH"><span class="dot p-hoch"></span>Hoch</label>
+              <input type="radio" name="tPrio" id="tPrioM" value="mittel" checked><label for="tPrioM"><span class="dot p-mittel"></span>Mittel</label>
+              <input type="radio" name="tPrio" id="tPrioN" value="niedrig"><label for="tPrioN"><span class="dot p-niedrig"></span>Niedrig</label>
+            </div>
+          </div>
+          <div class="field">
+            <label for="tGoal">Gehört zu Ziel</label>
+            <div class="select"><select class="inp" id="tGoal"></select></div>
+          </div>
+          <div class="field">
+            <label for="tNote">Notiz</label>
+            <textarea class="inp" id="tNote" rows="3" maxlength="2000" placeholder="Details, Ort, Ansprechpartner …"></textarea>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn primary" id="tSubmit"></button>
+            <button type="button" class="btn ghost" id="tCancel">Leeren</button>
+          </div>
+        </form>
+      </aside>
+
+      <div class="panel">
+        <div class="tools">
+          <div class="search">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg>
+            <label class="sr-only" for="taskSearch">Einträge dieses Tages durchsuchen</label>
+            <input class="inp" id="taskSearch" type="search" placeholder="Im Tag suchen">
+          </div>
+          <div class="seg sm" role="radiogroup" aria-label="Einträge filtern">
+            <input type="radio" name="tFilter" id="tfAll" value="alle" checked><label for="tfAll">Alle</label>
+            <input type="radio" name="tFilter" id="tfOpen" value="offen"><label for="tfOpen">Offen</label>
+            <input type="radio" name="tFilter" id="tfDone" value="erledigt"><label for="tfDone">Erledigt</label>
+          </div>
+          <span class="tools-meta" id="daySummary"></span>
+        </div>
+        <div class="tbl-wrap" id="taskTableWrap">
+          <table class="tbl task-tbl">
+            <thead>
+              <tr>
+                <th class="c-check"><span class="sr-only">Erledigt</span></th>
+                <th class="c-time">Zeit</th>
+                <th>Eintrag</th>
+                <th>Kategorie</th>
+                <th>Priorität</th>
+                <th>Ziel</th>
+                <th class="c-act"><span class="sr-only">Aktionen</span></th>
+              </tr>
+            </thead>
+            <tbody id="taskBody"></tbody>
+          </table>
+        </div>
+        <div class="empty" id="taskEmpty" hidden></div>
+        <div class="notes">
+          <div class="notes-head">
+            <label for="dayNotes">Freie Notizen für diesen Tag</label>
+            <span class="hint">Wird automatisch gespeichert</span>
+          </div>
+          <textarea class="inp" id="dayNotes" placeholder="Gedanken, Ideen, Einkaufsliste, Dankbarkeit …"></textarea>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= Wochenplan ================= -->
+  <section class="view" id="view-woche" role="tabpanel" aria-labelledby="tab-woche" hidden>
+    <div class="wk-top">
+      <div class="wk-head">
+        <div class="daynav">
+          <button type="button" class="icon-btn" id="prevWeek" aria-label="Vorherige Woche" data-icon="left"></button>
+          <button type="button" class="icon-btn" id="nextWeek" aria-label="Nächste Woche" data-icon="right"></button>
+          <div class="daytitle">
+            <h2 id="wkTitle"></h2>
+            <div class="daysub" id="wkSub"></div>
+          </div>
+          <button type="button" class="btn ghost sm" id="wkThisBtn">Diese Woche</button>
+          <button type="button" class="btn primary sm" id="wkNewBtn" data-icon="plus">Eintrag</button>
+        </div>
+        <p class="wk-hint" id="wkSummary"></p>
+      </div>
+      <div class="wk-focus">
+        <div class="notes-head">
+          <label for="weekNotes">Fokus und Notizen dieser Woche</label>
+          <span class="hint">Wird automatisch gespeichert</span>
+        </div>
+        <textarea class="inp dotted" id="weekNotes" placeholder="Was ist diese Woche wichtig? Termine, Ziele, Erinnerungen …"></textarea>
+      </div>
+    </div>
+    <div class="panel wk-panel">
+      <div class="wk-scroll">
+        <div class="wk-grid" id="wkGrid"></div>
+      </div>
+    </div>
+    <div class="wk-list" id="wkList"></div>
+  </section>
+
+  <!-- ================= Ziele ================= -->
+  <section class="view" id="view-ziele" role="tabpanel" aria-labelledby="tab-ziele" hidden>
+    <div class="workspace">
+      <aside class="panel form-panel" id="goalPanel" aria-labelledby="goalFormTitle">
+        <form class="form" id="goalForm" novalidate autocomplete="off">
+          <div class="form-head">
+            <h3 id="goalFormTitle">Neues Ziel</h3>
+            <span class="form-hint"><span class="req">*</span> Pflichtfeld</span>
+          </div>
+          <div class="field">
+            <label for="gTitle">Was willst du erreichen? <span class="req">*</span></label>
+            <input class="inp" id="gTitle" type="text" maxlength="160" placeholder="z. B. 10 km am Stück laufen" aria-describedby="gTitleErr">
+            <p class="field-error" id="gTitleErr" hidden></p>
+          </div>
+          <div class="field">
+            <label for="gArea">Lebensbereich</label>
+            <input class="inp" id="gArea" type="text" list="areaList" maxlength="40" placeholder="Gesundheit, Beruf, Finanzen …">
+            <datalist id="areaList"></datalist>
+          </div>
+          <div class="field">
+            <span class="lbl" id="gHorLbl">Zeithorizont</span>
+            <div class="seg" role="radiogroup" aria-labelledby="gHorLbl" aria-describedby="gHorHint">
+              <input type="radio" name="gHor" id="gHorK" value="kurz"><label for="gHorK">Kurz</label>
+              <input type="radio" name="gHor" id="gHorM" value="mittel" checked><label for="gHorM">Mittel</label>
+              <input type="radio" name="gHor" id="gHorL" value="lang"><label for="gHorL">Lang</label>
+            </div>
+            <p class="hint" id="gHorHint">Kurz bis 3 Monate · Mittel bis 1 Jahr · Lang darüber</p>
+          </div>
+          <div class="row-2">
+            <div class="field">
+              <label for="gStart">Start</label>
+              <input class="inp mono" id="gStart" type="date">
+            </div>
+            <div class="field">
+              <label for="gDue">Zieldatum</label>
+              <input class="inp mono" id="gDue" type="date" aria-describedby="gDueErr">
+            </div>
+          </div>
+          <p class="field-error" id="gDueErr" hidden></p>
+          <div class="field">
+            <label for="gStatus">Status</label>
+            <div class="select">
+              <select class="inp" id="gStatus">
+                <option value="offen">Offen</option>
+                <option value="aktiv">In Arbeit</option>
+                <option value="erreicht">Erreicht</option>
+                <option value="pausiert">Pausiert</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="gProgress">Fortschritt</label>
+            <div class="range-row">
+              <input id="gProgress" type="range" min="0" max="100" step="5" value="0" aria-describedby="gProgressOut">
+              <output class="range-out" id="gProgressOut" for="gProgress">0 %</output>
+            </div>
+          </div>
+          <div class="field">
+            <label for="gMeasure">Woran merkst du, dass du es geschafft hast?</label>
+            <textarea class="inp" id="gMeasure" rows="2" maxlength="500" placeholder="Messbares Ergebnis, z. B. Prüfung bestanden, 5.000 € gespart"></textarea>
+          </div>
+          <div class="field">
+            <label for="gNext">Nächster konkreter Schritt</label>
+            <input class="inp" id="gNext" type="text" maxlength="200" placeholder="z. B. Laufschuhe kaufen">
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn primary" id="gSubmit"></button>
+            <button type="button" class="btn ghost" id="gCancel">Leeren</button>
+          </div>
+        </form>
+      </aside>
+
+      <div class="panel">
+        <div class="tools">
+          <div class="search">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg>
+            <label class="sr-only" for="goalSearch">Ziele durchsuchen</label>
+            <input class="inp" id="goalSearch" type="search" placeholder="Ziele durchsuchen">
+          </div>
+          <div class="seg sm" role="radiogroup" aria-label="Ziele nach Status filtern">
+            <input type="radio" name="gFilter" id="gfAll" value="alle" checked><label for="gfAll">Alle</label>
+            <input type="radio" name="gFilter" id="gfAktiv" value="aktiv"><label for="gfAktiv">In Arbeit</label>
+            <input type="radio" name="gFilter" id="gfOffen" value="offen"><label for="gfOffen">Offen</label>
+            <input type="radio" name="gFilter" id="gfErreicht" value="erreicht"><label for="gfErreicht">Erreicht</label>
+            <input type="radio" name="gFilter" id="gfPausiert" value="pausiert"><label for="gfPausiert">Pausiert</label>
+          </div>
+        </div>
+        <div class="tbl-wrap" id="goalTableWrap">
+          <table class="tbl goal-tbl">
+            <thead id="goalHead">
+              <tr>
+                <th data-key="title"><button type="button" class="th-sort" data-sort="title">Ziel <span class="arr"></span></button></th>
+                <th data-key="area"><button type="button" class="th-sort" data-sort="area">Bereich <span class="arr"></span></button></th>
+                <th data-key="due"><button type="button" class="th-sort" data-sort="due">Frist <span class="arr"></span></button></th>
+                <th data-key="progress"><button type="button" class="th-sort" data-sort="progress">Fortschritt <span class="arr"></span></button></th>
+                <th data-key="status"><button type="button" class="th-sort" data-sort="status">Status <span class="arr"></span></button></th>
+                <th>Nächster Schritt</th>
+                <th class="c-act"><span class="sr-only">Aktionen</span></th>
+              </tr>
+            </thead>
+            <tbody id="goalBody"></tbody>
+          </table>
+        </div>
+        <div class="empty" id="goalEmpty" hidden></div>
+      </div>
+    </div>
+  </section>
+
+  <p class="foot" id="footNote">Deine Einträge werden automatisch in diesem Browser auf diesem Gerät gespeichert. Unter „Daten“ kannst du eine Sicherung anlegen oder Tagesplan und Ziele als Tabelle für Excel exportieren.</p>
+</main>
+
+<dialog class="dlg" id="entryDlg" aria-labelledby="dlgTitle">
+  <form class="form" id="dlgForm" novalidate autocomplete="off">
+    <div class="form-head">
+      <h3 id="dlgTitle">Neuer Eintrag</h3>
+      <button type="button" class="icon-btn sm" id="dlgClose" aria-label="Schließen" data-icon="close"></button>
+    </div>
+    <div class="field">
+      <label for="dTitle">Was steht an? <span class="req">*</span></label>
+      <input class="inp" id="dTitle" type="text" maxlength="200" placeholder="z. B. Sport, Meeting, Einkaufen" aria-describedby="dTitleErr">
+      <p class="field-error" id="dTitleErr" hidden></p>
+    </div>
+    <div class="field">
+      <label for="dDate">Datum</label>
+      <input class="inp mono" id="dDate" type="date">
+    </div>
+    <div class="row-2">
+      <div class="field">
+        <label for="dStart">Von <span class="opt">optional</span></label>
+        <input class="inp mono" id="dStart" type="time">
+      </div>
+      <div class="field">
+        <label for="dEnd">Bis</label>
+        <input class="inp mono" id="dEnd" type="time" aria-describedby="dEndErr">
+      </div>
+    </div>
+    <p class="field-error" id="dEndErr" hidden></p>
+    <div class="field">
+      <label for="dCat">Kategorie</label>
+      <input class="inp" id="dCat" type="text" list="catList" maxlength="40" placeholder="Arbeit, Privat, Termin …">
+    </div>
+    <div class="field">
+      <span class="lbl" id="dPrioLbl">Priorität</span>
+      <div class="seg" role="radiogroup" aria-labelledby="dPrioLbl">
+        <input type="radio" name="dPrio" id="dPrioH" value="hoch"><label for="dPrioH"><span class="dot p-hoch"></span>Hoch</label>
+        <input type="radio" name="dPrio" id="dPrioM" value="mittel" checked><label for="dPrioM"><span class="dot p-mittel"></span>Mittel</label>
+        <input type="radio" name="dPrio" id="dPrioN" value="niedrig"><label for="dPrioN"><span class="dot p-niedrig"></span>Niedrig</label>
+      </div>
+    </div>
+    <div class="field">
+      <label for="dGoal">Gehört zu Ziel</label>
+      <div class="select"><select class="inp" id="dGoal"></select></div>
+    </div>
+    <div class="field">
+      <label for="dNote">Notiz</label>
+      <textarea class="inp" id="dNote" rows="2" maxlength="2000" placeholder="Details, Ort, Ansprechpartner …"></textarea>
+    </div>
+    <label class="check-row" id="dDoneRow"><input type="checkbox" class="check" id="dDone"> Erledigt</label>
+    <div class="form-actions">
+      <button type="submit" class="btn primary" id="dSubmit"></button>
+      <button type="button" class="btn danger" id="dDelete" data-icon="trash">Löschen</button>
+      <button type="button" class="btn ghost" id="dCancel">Abbrechen</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog class="dlg" id="shareDlg" aria-labelledby="sTitle" aria-describedby="sSteps">
+  <div class="form">
+    <div class="form-head">
+      <h3 id="sTitle">Nur auf dem iPhone sichern</h3>
+      <button type="button" class="icon-btn sm" id="sClose" aria-label="Schließen" data-icon="close"></button>
+    </div>
+    <ol class="s-steps" id="sSteps">
+      <li>Tippe gleich auf <b>„In Dateien sichern“</b>.</li>
+      <li>Tippe oben links auf <b>„Durchsuchen“</b> oder den Zurück-Pfeil und wähle unter Speicherorte <b>„Auf meinem iPhone“</b>, nicht iCloud Drive.</li>
+      <li>Tippe auf <b>„Sichern“</b>.</li>
+    </ol>
+    <p class="x-hint">Mail, Nachrichten, Notizen, AirDrop und iCloud Drive schicken die Datei vom iPhone weg.</p>
+    <div class="form-actions">
+      <button type="button" class="btn primary" id="sGo">Weiter</button>
+      <button type="button" class="btn ghost" id="sCancel">Abbrechen</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog class="dlg" id="dataDlg" aria-labelledby="xTitle" aria-describedby="xHint">
+  <form class="form" id="dataForm" novalidate autocomplete="off">
+    <div class="form-head">
+      <h3 id="xTitle">Sicherung laden</h3>
+      <button type="button" class="icon-btn sm" id="xClose" aria-label="Schließen" data-icon="close"></button>
+    </div>
+    <p class="x-hint" id="xHint"></p>
+    <button type="button" class="btn ghost" id="xFile" data-icon="up">Sicherungsdatei auswählen …</button>
+    <input type="file" id="importFile" accept=".json,application/json,text/plain" hidden>
+    <div class="field">
+      <label for="xText" id="xLabel">… oder Text einer Sicherung einfügen</label>
+      <textarea class="inp mono x-text" id="xText" rows="6" spellcheck="false" aria-describedby="xErr"></textarea>
+      <p class="field-error" id="xErr" hidden></p>
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn primary" id="xSubmit">Laden</button>
+      <button type="button" class="btn ghost" id="xCancel">Abbrechen</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden>
+  <span id="toastMsg"></span>
+  <button type="button" id="toastUndo" hidden>Rückgängig</button>
+</div>
+
+<script>
+(function(){
+'use strict';
+
+/* ---------- Hilfen ---------- */
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
+const short=(s,n=40)=>s.length>n?s.slice(0,n-1)+'…':s;
+const reduceMotion=()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- Datum ---------- */
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const isISO=s=>/^\d{4}-\d{2}-\d{2}$/.test(s||'');
+const isHM=s=>/^\d{2}:\d{2}$/.test(s||'');
+const safeId=v=>{v=String(v==null?'':v);return /^[A-Za-z0-9_~:@+-]{1,120}$/.test(v)?v:uid();};
+const parseISO=s=>{const p=String(s).split('-').map(Number);return new Date(p[0],(p[1]||1)-1,p[2]||1);};
+const todayISO=()=>iso(new Date());
+const addDays=(s,n)=>{const d=parseISO(s);d.setDate(d.getDate()+n);return iso(d);};
+const daysBetween=(a,b)=>Math.round((parseISO(b)-parseISO(a))/864e5);
+const mondayOf=s=>addDays(s,-((parseISO(s).getDay()+6)%7));
+const toMin=hm=>{const p=hm.split(':').map(Number);return p[0]*60+p[1];};
+const hm=m=>`${pad(Math.floor(m/60))}:${pad(m%60)}`;
+const isWeekKey=s=>/^\d{4}-W\d{2}$/.test(s||'');
+function isoWeek(s){
+  const d=parseISO(s);
+  const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));
+  const day=t.getUTCDay()||7;
+  t.setUTCDate(t.getUTCDate()+4-day);
+  const y0=new Date(Date.UTC(t.getUTCFullYear(),0,1));
+  return Math.ceil(((t-y0)/864e5+1)/7);
+}
+const F_LONG=new Intl.DateTimeFormat('de-DE',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+const F_DAY=new Intl.DateTimeFormat('de-DE',{weekday:'long',day:'numeric',month:'long'});
+const F_SHORT=new Intl.DateTimeFormat('de-DE',{day:'2-digit',month:'2-digit',year:'numeric'});
+const F_MON=new Intl.DateTimeFormat('de-DE',{month:'long'});
+const F_WDAY=new Intl.DateTimeFormat('de-DE',{weekday:'long'});
+const dm=s=>{const d=parseISO(s);return `${d.getDate()}.${d.getMonth()+1}.`;};
+const weekKeyOf=s=>addDays(mondayOf(s),3).slice(0,4)+'-W'+pad(isoWeek(s));
+const fmtDate=s=>s?F_SHORT.format(parseISO(s)):'';
+function relDays(d){
+  if(d<0){const n=-d;return `seit ${n} ${n===1?'Tag':'Tagen'} überfällig`;}
+  if(d===0)return 'heute fällig';
+  if(d===1)return 'morgen fällig';
+  return `in ${d} Tagen`;
+}
+
+/* ---------- Symbole ---------- */
+const ICONS={
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  minus:'<path d="M5 12h14"/>',
+  check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  edit:'<path d="M4 20h4L19 9a2.1 2.1 0 0 0-3-3L5 17v3z"/><path d="M14 7l3 3"/>',
+  trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
+  left:'<path d="M15 5l-7 7 7 7"/>',
+  right:'<path d="M9 5l7 7-7 7"/>',
+  contrast:'<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor" stroke="none"/>',
+  data:'<ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/>',
+  down:'<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
+  up:'<path d="M12 16V5M7 10l5-5 5 5M5 20h14"/>',
+  table:'<rect x="4" y="5" width="16" height="14" rx="1.5"/><path d="M4 10h16M10 10v9"/>',
+  close:'<path d="M6 6l12 12M18 6L6 18"/>',
+  calendar:'<rect x="4" y="5" width="16" height="15" rx="1.5"/><path d="M4 10h16M9 3v4M15 3v4"/>'
+};
+const icon=n=>`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${ICONS[n]||''}</svg>`;
+
+/* ---------- Konstanten ---------- */
+const KEY='meinplan.v1';
+const VIEWS=['uebersicht','tagesplan','woche','ziele'];
+const STATUS={offen:'Offen',aktiv:'In Arbeit',erreicht:'Erreicht',pausiert:'Pausiert'};
+const ST_ORDER={aktiv:0,offen:1,pausiert:2,erreicht:3};
+const HORIZON={kurz:'Kurzfristig',mittel:'Mittelfristig',lang:'Langfristig'};
+const PRIO={hoch:'Hoch',mittel:'Mittel',niedrig:'Niedrig'};
+const WD=['Mo','Di','Mi','Do','Fr','Sa','So'];
+const DEFAULT_CATS=['Arbeit','Privat','Termin','Gesundheit','Lernen','Finanzen','Haushalt'];
+const DEFAULT_AREAS=['Gesundheit','Beruf','Finanzen','Bildung','Persönlich','Zuhause','Beziehungen'];
+const THEMES=['system','light','dark'];
+const THEME_LABEL={system:'System',light:'Hell',dark:'Dunkel'};
+const HUE_MAP={arbeit:0,beruf:0,gesundheit:1,sport:1,termin:2,zuhause:2,haushalt:2,privat:3,'persönlich':3,finanzen:4,beziehungen:4,familie:4,lernen:5,bildung:5};
+
+/* ---------- Daten ---------- */
+function blank(){return{version:1,tasks:[],goals:[],notes:{},weeks:{},settings:{theme:'system'},demoNotes:null,demoDismissed:false};}
+function normTask(t){
+  t=t&&typeof t==='object'?t:{};
+  const o={id:safeId(t.id),date:isISO(t.date)?t.date:todayISO(),start:isHM(t.start)?t.start:'',end:isHM(t.end)?t.end:'',
+    title:String(t.title||'').slice(0,200)||'Ohne Titel',category:String(t.category||'').slice(0,40),priority:PRIO[t.priority]?t.priority:'mittel',
+    goalId:t.goalId?safeId(t.goalId):null,note:String(t.note||''),done:!!t.done,created:+t.created||Date.now()};
+  if(t.demo)o.demo=true;
+  return o;
+}
+function normGoal(g){
+  g=g&&typeof g==='object'?g:{};
+  const o={id:safeId(g.id),title:String(g.title||'').slice(0,160)||'Ohne Titel',area:String(g.area||'').slice(0,40),
+    horizon:HORIZON[g.horizon]?g.horizon:'mittel',start:isISO(g.start)?g.start:'',due:isISO(g.due)?g.due:'',
+    status:STATUS[g.status]?g.status:'offen',progress:clamp(Math.round(+g.progress||0),0,100),
+    measure:String(g.measure||''),next:String(g.next||''),created:+g.created||Date.now()};
+  if(g.demo)o.demo=true;
+  return o;
+}
+function normalize(s){
+  s=s&&typeof s==='object'?s:{};
+  const out=blank();
+  out.goals=(Array.isArray(s.goals)?s.goals:[]).map(normGoal);
+  const ids=new Set(out.goals.map(g=>g.id));
+  out.tasks=(Array.isArray(s.tasks)?s.tasks:[]).map(normTask);
+  out.tasks.forEach(t=>{if(t.goalId&&!ids.has(t.goalId))t.goalId=null;});
+  if(s.notes&&typeof s.notes==='object')for(const [k,v] of Object.entries(s.notes))if(isISO(k)&&typeof v==='string'&&v.trim())out.notes[k]=v;
+  if(s.weeks&&typeof s.weeks==='object')for(const [k,v] of Object.entries(s.weeks))if(isWeekKey(k)&&typeof v==='string'&&v.trim())out.weeks[k]=v;
+  out.settings.theme=s.settings&&THEMES.includes(s.settings.theme)?s.settings.theme:'system';
+  out.demoNotes=s.demoNotes&&typeof s.demoNotes==='object'?s.demoNotes:null;
+  out.demoDismissed=!!s.demoDismissed;
+  return out;
+}
+function seedDemo(s){
+  const t=todayISO(),now=Date.now();let c=0;
+  const mk=o=>Object.assign({id:uid()+c,created:now+(c++),demo:true},o);
+  const g1=mk({title:'Halbmarathon unter 2 Stunden laufen',area:'Gesundheit',horizon:'mittel',start:addDays(t,-42),due:addDays(t,131),status:'aktiv',progress:35,measure:'Offizielle Zielzeit unter 2:00:00 beim Frühjahrslauf',next:'Diese Woche 3× laufen, am Sonntag 14 km'});
+  const g2=mk({title:'Spanisch auf Niveau B1',area:'Bildung',horizon:'lang',start:addDays(t,-95),due:addDays(t,268),status:'aktiv',progress:20,measure:'B1-Prüfung bestanden',next:'Lektion 12 abschließen'});
+  const g3=mk({title:'Notgroschen von drei Monatsausgaben',area:'Finanzen',horizon:'mittel',start:addDays(t,-120),due:addDays(t,205),status:'aktiv',progress:60,measure:'Tagesgeldkonto deckt drei Monatsausgaben',next:'Dauerauftrag auf 250 € erhöhen'});
+  const g4=mk({title:'Keller und Abstellraum entrümpeln',area:'Zuhause',horizon:'kurz',start:'',due:addDays(t,19),status:'offen',progress:0,measure:'Alles sortiert, drei Kisten gespendet',next:'Samstag Umzugskartons besorgen'});
+  const g5=mk({title:'Erste-Hilfe-Kurs auffrischen',area:'Persönlich',horizon:'kurz',start:addDays(t,-30),due:addDays(t,-9),status:'erreicht',progress:100,measure:'Teilnahmebescheinigung liegt vor',next:''});
+  s.goals=[g1,g2,g3,g4,g5].map(normGoal);
+  const y=addDays(t,-1),m=addDays(t,1),m2=addDays(t,2);
+  s.tasks=[
+    mk({date:y,start:'18:00',end:'19:00',title:'Lauftraining: Intervalle 6 × 800 m',category:'Gesundheit',priority:'mittel',goalId:g1.id,done:true}),
+    mk({date:y,title:'Steuerunterlagen sortieren',category:'Finanzen',priority:'niedrig',done:true}),
+    mk({date:t,start:'07:00',end:'07:45',title:'Lauftraining: 8 km locker',category:'Gesundheit',priority:'mittel',goalId:g1.id,done:true,note:'Puls unter 150 halten'}),
+    mk({date:t,start:'09:00',end:'11:00',title:'Projektbericht fertigstellen',category:'Arbeit',priority:'hoch',note:'Zahlen aus dem 3. Quartal einarbeiten'}),
+    mk({date:t,start:'12:30',end:'13:15',title:'Mittagspause mit Spaziergang',category:'Privat',priority:'niedrig'}),
+    mk({date:t,start:'15:00',end:'15:30',title:'Telefonat mit der Versicherung',category:'Termin',priority:'mittel',note:'Vertragsnummer bereithalten'}),
+    mk({date:t,start:'19:00',end:'19:45',title:'Spanisch: Lektion 12',category:'Lernen',priority:'mittel',goalId:g2.id}),
+    mk({date:t,title:'Geburtstagskarte für Oma schreiben',category:'Privat',priority:'mittel'}),
+    mk({date:m,start:'08:00',end:'08:30',title:'Dauerauftrag anpassen',category:'Finanzen',priority:'hoch',goalId:g3.id}),
+    mk({date:m,start:'18:30',end:'19:30',title:'Lauftraining: 10 km',category:'Gesundheit',priority:'mittel',goalId:g1.id}),
+    mk({date:m2,title:'Umzugskartons besorgen',category:'Haushalt',priority:'niedrig',goalId:g4.id})
+  ].map(normTask);
+  // weitere Termine über die Woche verteilt (nur an Tagen, die oben noch frei sind)
+  const w=mondayOf(t),taken=new Set([y,t,m,m2]);
+  [
+    [0,'09:30','10:30','Team-Meeting: Wochenstart','Arbeit','mittel',null],
+    [1,'17:30','18:15','Zahnarzt-Kontrolle','Termin','mittel',null],
+    [2,'20:00','21:30','Spanisch-Kurs an der Volkshochschule','Lernen','mittel',g2.id],
+    [3,'18:00','19:00','Lauftraining: Tempodauerlauf','Gesundheit','mittel',g1.id],
+    [4,'16:00','17:00','Wocheneinkauf','Haushalt','niedrig',null],
+    [5,'10:00','12:00','Keller: erste Kisten sortieren','Haushalt','mittel',g4.id],
+    [6,'09:00','10:30','Langer Lauf: 14 km','Gesundheit','hoch',g1.id],
+    [6,'18:00','18:30','Neue Woche planen','Persönlich','niedrig',null]
+  ].forEach(([i,start,end,title,category,priority,goalId])=>{
+    const d=addDays(w,i);
+    if(!taken.has(d))s.tasks.push(normTask(mk({date:d,start,end,title,category,priority,goalId,done:d<t})));
+  });
+  s.notes={};
+  s.notes[t]='Einkauf: Hafermilch, Äpfel, Kaffee\nIdee: Sonntags 15 Minuten die Woche planen';
+  s.weeks={};
+  s.weeks[weekKeyOf(t)]='Projektbericht abgeben\nDreimal laufen, Sonntag 14 km\nSamstag mit dem Keller anfangen';
+  s.demoNotes=Object.assign({},s.notes,s.weeks);
+}
+
+/* ---------- Speicher ----------
+   Alles bleibt als ein Paket im Browser dieses Geräts (localStorage), in der Datei wie online.
+   Online wird nichts im Claude-Konto gespeichert. Sicherungen legt man unter „Daten“ an. */
+const embedded=!!(window.claude&&typeof window.claude.use==='function');
+/* Safari und alle Browser auf dem iPhone behalten den Speicher einer eingebetteten Seite oft nur, bis sie geschlossen werden */
+const UA=navigator.userAgent;
+const IOS=/iP(hone|ad|od)/.test(UA)||(/Macintosh/.test(UA)&&navigator.maxTouchPoints>1);
+const STANDALONE=navigator.standalone===true||!!(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
+const volatileStore=embedded&&(IOS||(/Safari\//.test(UA)&&!/(Chrome|Chromium|Edg|OPR|Firefox|Android)/.test(UA)));
+let storageOk=true,downloadsApi=null;
+let lastRaw=null,dirty=false,noteEdit=null;   // zuletzt gelesener/geschriebener Stand; ungespeicherte Notiz
+
+function loadLocal(seed){
+  let raw=null;
+  try{raw=localStorage.getItem(KEY);}catch(e){storageOk=false;}
+  if(raw){
+    try{const s=normalize(JSON.parse(raw));lastRaw=raw;return s;}
+    catch(e){try{localStorage.setItem(KEY+'.defekt',raw);}catch(_){}}
+  }
+  const s=blank();if(seed)seedDemo(s);return s;
+}
+function save(){
+  const raw=JSON.stringify(state);
+  try{localStorage.setItem(KEY,raw);lastRaw=raw;storageOk=true;}catch(e){storageOk=false;}
+  dirty=false;noteEdit=null;
+  updateSaveState();
+}
+/* Hat ein anderer Tab mit diesem Plan gespeichert, dessen Stand übernehmen, statt ihn später zu überschreiben */
+function syncFromStorage(){
+  let raw=null;
+  try{raw=localStorage.getItem(KEY);}catch(e){return;}
+  if(!raw||raw===lastRaw)return;
+  let s;
+  try{s=normalize(JSON.parse(raw));}catch(e){return;}
+  lastRaw=raw;
+  const keepNote=dirty&&noteEdit;
+  if(keepNote){const v=state[noteEdit.col][noteEdit.key];if(v)s[noteEdit.col][noteEdit.key]=v;else delete s[noteEdit.col][noteEdit.key];}
+  state=s;
+  if(editingTaskId&&!findTask(editingTaskId))resetTaskForm();
+  if(editingGoalId&&!findGoal(editingGoalId))resetGoalForm();
+  applyTheme();renderAll();
+  if(keepNote)save();
+}
+function updateSaveState(){
+  const el=$('#saveState');
+  let text,foot,warn=true;
+  if(!storageOk){
+    text='Speichern nicht möglich – bitte unter „Daten“ sichern';
+    foot='Dieser Browser lässt die Seite hier nichts speichern. Deine Einträge gehen beim Schließen verloren. Lege unter „Daten“ eine Sicherung an, bevor du die Seite schließt.';
+  }else if(volatileStore){
+    text='Nur vorübergehend gespeichert – bitte sichern';
+    foot='Auf dem iPhone und in Safari kann der Browser die Einträge dieser Seite löschen, sobald er geschlossen wird. Nichts davon wird in einem Claude-Konto gespeichert. Lege deshalb nach jeder Änderung unter „Daten“ eine Sicherung an.';
+  }else if(IOS&&STANDALONE&&!embedded){
+    warn=false;
+    text='Nur auf diesem iPhone gespeichert';
+    foot='Deine Einträge liegen nur in dieser App auf diesem iPhone, nicht in Safari und nicht im Internet. Löschst du das Symbol vom Home-Bildschirm, ist der Plan endgültig weg. Lege deshalb ab und zu unter „Daten → Sicherung speichern“ eine Sicherung an und wähle dabei „Auf meinem iPhone“.';
+  }else{
+    warn=false;
+    text='Nur auf diesem Gerät gespeichert';
+    foot=embedded
+      ?'Deine Einträge bleiben nur in diesem Browser auf diesem Gerät. Nichts davon wird in einem Claude-Konto gespeichert, auf anderen Geräten ist der Plan leer. Löschst du die Website-Daten des Browsers, ist der Plan weg. Lege deshalb ab und zu unter „Daten“ eine Sicherung an.'
+      :'Deine Einträge werden automatisch in diesem Browser auf diesem Gerät gespeichert und nicht ins Internet übertragen. Unter „Daten“ kannst du eine Sicherung anlegen oder Tagesplan und Ziele als Tabelle für Excel exportieren.';
+  }
+  el.textContent=text;el.classList.toggle('warn',warn);
+  $('#footNote').textContent=foot;
+}
+
+const snapshot=()=>JSON.stringify(state);
+function restore(snap){
+  state=normalize(JSON.parse(snap));
+  save();applyTheme();
+  if(editingTaskId&&!findTask(editingTaskId))resetTaskForm();
+  if(editingGoalId&&!findGoal(editingGoalId))resetGoalForm();
+  renderAll();
+  toast('Wiederhergestellt');
+}
+
+let state=loadLocal(!embedded);
+let view='uebersicht';
+let selectedDay=todayISO();
+let lastToday=todayISO();
+let editingTaskId=null,editingGoalId=null;
+let taskFilter='alle',taskQuery='',goalFilter='alle',goalQuery='';
+let goalSort={key:'smart',dir:1};
+
+const findTask=id=>state.tasks.find(t=>t.id===id);
+const findGoal=id=>state.goals.find(g=>g.id===id);
+const goalTitle=id=>{const g=id&&findGoal(id);return g?g.title:'';};
+
+/* ---------- Darstellung: kleine Teile ---------- */
+function hueOf(name){
+  const k=name.trim().toLowerCase();
+  if(k in HUE_MAP)return HUE_MAP[k];
+  let h=0;for(const ch of k)h=(h*31+ch.charCodeAt(0))>>>0;
+  return h%6;
+}
+const chip=name=>`<span class="chip hue-${hueOf(name)}" title="${esc(name)}">${esc(name)}</span>`;
+const prioHtml=p=>`<span class="prio p-${p}"><span class="dot"></span>${PRIO[p]}</span>`;
+const demoBadge=o=>o.demo?'<span class="badge-demo">Beispiel</span>':'';
+const dash='<span class="muted dash">—</span>';
+function timeLabel(t){
+  if(!t.start)return '<span class="time none">ohne Uhrzeit</span>';
+  return `<span class="time">${t.start}${t.end?'–'+t.end:''}</span>`;
+}
+function isNow(t){
+  if(t.date!==todayISO()||!t.start||t.done)return false;
+  const n=new Date(),cur=n.getHours()*60+n.getMinutes(),s=toMin(t.start),e=t.end?toMin(t.end):s+60;
+  return cur>=s&&cur<e;
+}
+function sortTasks(arr){
+  return arr.slice().sort((a,b)=>{
+    if(a.date!==b.date)return a.date<b.date?-1:1;
+    if(!!a.start!==!!b.start)return a.start?-1:1;
+    if(a.start!==b.start)return a.start<b.start?-1:1;
+    return a.created-b.created;
+  });
+}
+function greeting(){const h=new Date().getHours();return h<5?'Gute Nacht':h<11?'Guten Morgen':h<18?'Guten Tag':'Guten Abend';}
+
+/* ---------- Ansichten ---------- */
+function renderHeader(){
+  const t=todayISO();
+  $('#greet').textContent=greeting();
+  $('#todayLong').textContent=F_LONG.format(parseISO(t));
+  $('#todayKw').textContent='KW '+isoWeek(t);
+  $('#cntDay').textContent=state.tasks.filter(x=>x.date===t&&!x.done).length;
+  $('#cntGoals').textContent=state.goals.filter(g=>g.status==='aktiv'||g.status==='offen').length;
+  $('#themeLabel').textContent=THEME_LABEL[state.settings.theme];
+  $('#themeBtn').setAttribute('aria-label',`Farbschema wechseln, aktuell ${THEME_LABEL[state.settings.theme]}`);
+}
+function setBar(sel,pct){$(sel).style.width=clamp(pct,0,100)+'%';}
+/* Maße aus data-Attributen setzen (statt style-Attribut im HTML) */
+function paint(root){
+  root.querySelectorAll('[data-w]').forEach(el=>{el.style.width=clamp(+el.dataset.w||0,0,100)+'%';});
+  root.querySelectorAll('[data-top]').forEach(el=>{el.style.top=el.dataset.top+'px';});
+  root.querySelectorAll('[data-pos]').forEach(el=>{
+    const p=el.dataset.pos.split(',');
+    el.style.top=p[0]+'px';el.style.height=p[1]+'px';
+    el.style.left=`calc(${p[2]}% + 2px)`;el.style.width=`calc(${p[3]}% - 4px)`;
+  });
+}
+
+function renderOverview(){
+  const t=todayISO();
+  const today=sortTasks(state.tasks.filter(x=>x.date===t));
+  const done=today.filter(x=>x.done).length;
+  $('#ovDate').textContent='· '+F_DAY.format(parseISO(t));
+  $('#stToday').textContent=today.length?`${done} / ${today.length}`:'0';
+  $('#stTodaySub').textContent=!today.length?'Noch nichts geplant':done===today.length?'Alles erledigt':`${today.length-done} noch offen`;
+  setBar('#stTodayBar',today.length?done/today.length*100:0);
+  $('#stTodayBar').parentElement.classList.toggle('ok',today.length>0&&done===today.length);
+
+  const running=state.goals.filter(g=>g.status==='aktiv'||g.status==='offen');
+  const reached=state.goals.filter(g=>g.status==='erreicht').length;
+  const paused=state.goals.filter(g=>g.status==='pausiert').length;
+  $('#stGoals').textContent=running.length;
+  $('#stGoalsSub').textContent=`${reached} erreicht · ${paused} pausiert`;
+  const avg=running.length?Math.round(running.reduce((s,g)=>s+g.progress,0)/running.length):0;
+  $('#stAvg').textContent=running.length?avg+' %':'–';
+  setBar('#stAvgBar',avg);
+
+  const next=state.goals.filter(g=>g.status!=='erreicht'&&g.due).sort((a,b)=>a.due<b.due?-1:a.due>b.due?1:0)[0];
+  if(next){
+    $('#stDue').textContent=next.title;
+    $('#stDueSub').textContent=`${fmtDate(next.due)} · ${relDays(daysBetween(t,next.due))}`;
+  }else{
+    $('#stDue').textContent='Keine Frist';
+    $('#stDueSub').textContent='Gib einem Ziel ein Zieldatum.';
+  }
+
+  $('#todayAgenda').innerHTML=today.length?today.map(x=>`
+    <li class="ag${x.done?' done':''}${isNow(x)?' is-now':''}" data-id="${x.id}">
+      <input type="checkbox" class="check" data-act="toggle" ${x.done?'checked':''} aria-label="Erledigt: ${esc(x.title)}">
+      <div class="ag-main">${timeLabel(x)}<button type="button" class="ag-title" data-act="open">${esc(x.title)}</button></div>
+      ${x.category?chip(x.category):''}
+    </li>`).join(''):'<li class="ag-empty">Für heute ist noch nichts eingetragen. Schreib oben zum Beispiel „9:00 Team-Meeting“.</li>';
+
+  const gl=state.goals.filter(g=>g.status!=='erreicht').sort(cmpSmart).slice(0,5);
+  $('#goalGlance').innerHTML=gl.length?gl.map(g=>{
+    const d=g.due?daysBetween(t,g.due):null;
+    const cls=d==null?'':d<0?'bad':d<=14?'warn':'';
+    return `<li class="gl">
+      <div class="gl-top"><a class="gl-title" href="#ziele" data-goal="${g.id}">${esc(g.title)}</a><span class="pct">${g.progress} %</span></div>
+      <div class="bar${g.progress>=100?' ok':''}"><i data-w="${g.progress}"></i></div>
+      <div class="gl-meta"><span>${g.area?esc(g.area)+' · ':''}${STATUS[g.status]}</span><span class="${cls}">${g.due?relDays(d):'ohne Frist'}</span></div>
+    </li>`;}).join(''):'<li class="ag-empty">Noch keine laufenden Ziele. <a class="link" href="#ziele" data-view="ziele">Erstes Ziel anlegen →</a></li>';
+  paint($('#goalGlance'));
+}
+
+function renderDay(){
+  const t=todayISO(),d=selectedDay,date=parseISO(d),diff=daysBetween(t,d);
+  const rel=diff===0?'Heute':diff===1?'Morgen':diff===-1?'Gestern':'';
+  $('#dayTitle').textContent=F_DAY.format(date);
+  $('#daySub').textContent=`KW ${isoWeek(d)} · ${date.getFullYear()}${rel?' · '+rel:''}`;
+  $('#dayPicker').value=d;
+  $('#todayBtn').disabled=diff===0;
+  renderWeek();
+  renderTaskTable();
+  const ta=$('#dayNotes');
+  if(document.activeElement!==ta)ta.value=state.notes[d]||'';
+  if(!editingTaskId&&formDay!==d){$('#tDate').value=d;formDay=d;}
+  renderWeekView();
+}
+let formDay=null;
+function renderWeek(){
+  const mon=mondayOf(selectedDay),t=todayISO();
+  $('#weekStrip').innerHTML=WD.map((name,i)=>{
+    const d=addDays(mon,i),dt=parseISO(d);
+    const list=state.tasks.filter(x=>x.date===d),done=list.filter(x=>x.done).length;
+    const label=`${F_DAY.format(dt)}${list.length?`, ${done} von ${list.length} erledigt`:', keine Einträge'}`;
+    return `<button type="button" class="wd${d===t?' today':''}${i>4?' weekend':''}" data-day="${d}" aria-pressed="${d===selectedDay}" aria-label="${esc(label)}">
+      <span class="wd-name">${name}</span><span class="wd-num">${dt.getDate()}</span><span class="wd-count">${list.length?`${done}/${list.length}`:'·'}</span>
+    </button>`;
+  }).join('');
+}
+function renderTaskTable(){
+  const d=selectedDay;
+  const all=sortTasks(state.tasks.filter(x=>x.date===d));
+  let list=all;
+  if(taskFilter==='offen')list=list.filter(x=>!x.done);
+  else if(taskFilter==='erledigt')list=list.filter(x=>x.done);
+  const q=taskQuery.trim().toLowerCase();
+  if(q)list=list.filter(x=>[x.title,x.note,x.category,goalTitle(x.goalId)].some(v=>(v||'').toLowerCase().includes(q)));
+  $('#taskBody').innerHTML=list.map(taskRow).join('');
+  $('#taskTableWrap').hidden=!list.length;
+  const empty=$('#taskEmpty');
+  empty.hidden=!!list.length;
+  if(!list.length)empty.innerHTML=all.length
+    ?'<b>Keine Treffer</b><span>Kein Eintrag passt zu Suche oder Filter.</span>'
+    :'<b>Noch nichts geplant</b><span>Trag in der Maske deinen ersten Eintrag ein. Die Uhrzeit ist optional.</span>';
+  const done=all.filter(x=>x.done).length;
+  $('#daySummary').textContent=all.length?`${done} von ${all.length} erledigt`:'';
+}
+function taskRow(t){
+  const g=t.goalId?findGoal(t.goalId):null;
+  const cls=[t.done?'is-done':'',isNow(t)?'is-now':'',t.id===editingTaskId?'is-editing':''].filter(Boolean).join(' ');
+  return `<tr data-id="${t.id}"${cls?` class="${cls}"`:''}>
+    <td class="c-check"><input type="checkbox" class="check" data-act="toggle" ${t.done?'checked':''} aria-label="Erledigt: ${esc(t.title)}"></td>
+    <td class="c-time">${timeLabel(t)}</td>
+    <td class="c-title"><div class="t-title">${esc(t.title)}${demoBadge(t)}</div>${t.note?`<div class="t-note">${esc(t.note)}</div>`:''}</td>
+    <td class="c-cat">${t.category?chip(t.category):dash}</td>
+    <td class="c-prio">${prioHtml(t.priority)}</td>
+    <td class="c-goal">${g?`<a class="goal-link" href="#ziele" data-goal="${g.id}">${esc(g.title)}</a>`:dash}</td>
+    <td class="c-act"><div class="acts">
+      <button type="button" class="icon-btn sm" data-act="edit" aria-label="Bearbeiten: ${esc(t.title)}" title="Bearbeiten">${icon('edit')}</button>
+      <button type="button" class="icon-btn sm danger" data-act="del" aria-label="Löschen: ${esc(t.title)}" title="Löschen">${icon('trash')}</button>
+    </div></td>
+  </tr>`;
+}
+
+function cmpSmart(a,b){
+  return (ST_ORDER[a.status]-ST_ORDER[b.status])
+    ||(!a.due!==!b.due?(a.due?-1:1):0)
+    ||(a.due<b.due?-1:a.due>b.due?1:0)
+    ||(a.created-b.created);
+}
+function cmpGoal(a,b){
+  const k=goalSort.key,dir=goalSort.dir;
+  if(k==='smart')return cmpSmart(a,b);
+  let r=0;
+  if(k==='title'||k==='area'){
+    const x=a[k]||'',y=b[k]||'';
+    if(!x!==!y)return x?-1:1;
+    r=x.localeCompare(y,'de');
+  }else if(k==='due'){
+    if(!a.due!==!b.due)return a.due?-1:1;
+    r=a.due<b.due?-1:a.due>b.due?1:0;
+  }else if(k==='progress')r=a.progress-b.progress;
+  else if(k==='status')r=ST_ORDER[a.status]-ST_ORDER[b.status];
+  return (r||cmpSmart(a,b))*dir;
+}
+function renderGoals(){
+  let list=state.goals.slice();
+  if(goalFilter!=='alle')list=list.filter(g=>g.status===goalFilter);
+  const q=goalQuery.trim().toLowerCase();
+  if(q)list=list.filter(g=>[g.title,g.area,g.measure,g.next].some(v=>(v||'').toLowerCase().includes(q)));
+  list.sort(cmpGoal);
+  $('#goalBody').innerHTML=list.map(goalRow).join('');
+  paint($('#goalBody'));
+  $('#goalTableWrap').hidden=!list.length;
+  const empty=$('#goalEmpty');
+  empty.hidden=!!list.length;
+  if(!list.length)empty.innerHTML=state.goals.length
+    ?'<b>Keine Treffer</b><span>Kein Ziel passt zu Suche oder Filter.</span>'
+    :'<b>Noch keine Ziele</b><span>Leg in der Maske dein erstes Ziel an. Je konkreter, desto besser.</span>';
+  $$('#goalHead th[data-key]').forEach(th=>{
+    const on=th.dataset.key===goalSort.key;
+    if(on)th.setAttribute('aria-sort',goalSort.dir>0?'ascending':'descending');else th.removeAttribute('aria-sort');
+    th.querySelector('.arr').textContent=on?(goalSort.dir>0?'▲':'▼'):'';
+  });
+}
+function goalRow(g){
+  const t=todayISO();
+  const linked=state.tasks.filter(x=>x.goalId===g.id),ld=linked.filter(x=>x.done).length;
+  let due='<span class="muted">ohne Frist</span>',dueCls='';
+  if(g.due){
+    const d=daysBetween(t,g.due);
+    let sub;
+    if(g.status==='erreicht'){sub='erreicht';dueCls='ok';}
+    else{sub=relDays(d);dueCls=d<0?'bad':d<=14?'warn':'';}
+    due=`<span class="d">${fmtDate(g.due)}</span><span class="s">${sub}</span>`;
+  }
+  const cls=[g.status==='erreicht'?'is-reached':'',g.id===editingGoalId?'is-editing':''].filter(Boolean).join(' ');
+  return `<tr data-id="${g.id}"${cls?` class="${cls}"`:''}>
+    <td class="c-goal"><div class="t-title">${esc(g.title)}${demoBadge(g)}</div>${g.measure?`<div class="t-note">${esc(g.measure)}</div>`:''}${linked.length?`<div class="g-linked">${linked.length} ${linked.length===1?'Eintrag':'Einträge'} im Tagesplan · ${ld} erledigt</div>`:''}</td>
+    <td class="c-area">${g.area?chip(g.area):dash}<div class="hor">${HORIZON[g.horizon]}</div></td>
+    <td class="c-due"><div class="due ${dueCls}">${due}</div></td>
+    <td class="c-prog"><div class="prog">
+      <div class="bar${g.progress>=100?' ok':''}" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${g.progress}" aria-label="Fortschritt"><i data-w="${g.progress}"></i></div>
+      <span class="pct">${g.progress} %</span>
+      <button type="button" class="icon-btn xs" data-act="dec" aria-label="Fortschritt um 10 Prozent senken" title="−10 %">${icon('minus')}</button>
+      <button type="button" class="icon-btn xs" data-act="inc" aria-label="Fortschritt um 10 Prozent erhöhen" title="+10 %">${icon('plus')}</button>
+    </div></td>
+    <td class="c-status"><span class="status st-${g.status}"><select data-act="status" aria-label="Status: ${esc(g.title)}">${Object.keys(STATUS).map(k=>`<option value="${k}"${k===g.status?' selected':''}>${STATUS[k]}</option>`).join('')}</select></span></td>
+    <td class="c-next">${g.next?esc(g.next):''}</td>
+    <td class="c-act"><div class="acts">
+      <button type="button" class="icon-btn sm" data-act="edit" aria-label="Bearbeiten: ${esc(g.title)}" title="Bearbeiten">${icon('edit')}</button>
+      <button type="button" class="icon-btn sm danger" data-act="del" aria-label="Löschen: ${esc(g.title)}" title="Löschen">${icon('trash')}</button>
+    </div></td>
+  </tr>`;
+}
+
+function renderLists(){
+  const uniq=arr=>Array.from(new Set(arr.filter(Boolean))).sort((a,b)=>a.localeCompare(b,'de'));
+  $('#catList').innerHTML=uniq(DEFAULT_CATS.concat(state.tasks.map(t=>t.category))).map(c=>`<option value="${esc(c)}"></option>`).join('');
+  $('#areaList').innerHTML=uniq(DEFAULT_AREAS.concat(state.goals.map(g=>g.area))).map(c=>`<option value="${esc(c)}"></option>`).join('');
+  fillGoalSelect($('#tGoal'),$('#tGoal').value);
+  fillGoalSelect($('#dGoal'),$('#dGoal').value);
+}
+function fillGoalSelect(sel,keep){
+  const goals=state.goals.filter(g=>g.status!=='erreicht'||g.id===keep).sort(cmpSmart);
+  sel.innerHTML='<option value="">Kein Ziel</option>'+goals.map(g=>`<option value="${g.id}">${esc(short(g.title,48))}</option>`).join('');
+  sel.value=goals.some(g=>g.id===keep)?keep:'';
+}
+function renderNotice(){
+  const has=state.tasks.some(t=>t.demo)||state.goals.some(g=>g.demo);
+  const empty=!state.tasks.length&&!state.goals.length;
+  $('#demoNotice').hidden=!(has&&!state.demoDismissed);
+  $('#welcomeNotice').hidden=!(empty&&!state.demoDismissed);
+}
+function renderAll(){renderHeader();renderLists();renderNotice();renderOverview();renderDay();renderGoals();}
+
+/* ---------- Wochenplan ---------- */
+const HOUR_PX=44;
+let weekRange={h0:7,h1:22},weekDirty=false,drag=null,dragEndAt=0;
+const hueCls=x=>x.category?'hue-'+hueOf(x.category):'hue-n';
+function spanOf(t){
+  const s=toMin(t.start),e=t.end?toMin(t.end):0;
+  return{s,e:e>s?e:Math.min(s+30,1440)};
+}
+function weekLabel(mon){
+  const a=parseISO(mon),b=parseISO(addDays(mon,6));
+  if(a.getFullYear()!==b.getFullYear())return `${a.getDate()}. ${F_MON.format(a)} ${a.getFullYear()} – ${b.getDate()}. ${F_MON.format(b)} ${b.getFullYear()}`;
+  if(a.getMonth()!==b.getMonth())return `${a.getDate()}. ${F_MON.format(a)} – ${b.getDate()}. ${F_MON.format(b)} ${b.getFullYear()}`;
+  return `${a.getDate()}.–${b.getDate()}. ${F_MON.format(b)} ${b.getFullYear()}`;
+}
+/* Überlappende Termine nebeneinander legen */
+function layoutLanes(items){
+  let cluster=[],lanes=[],end=-1;
+  const finish=()=>{cluster.forEach(it=>{it.n=lanes.length;});cluster=[];lanes=[];};
+  items.forEach(it=>{
+    if(cluster.length&&it.s>=end)finish();
+    let li=lanes.findIndex(e=>e<=it.s);
+    if(li<0){li=lanes.length;lanes.push(it.e);}else lanes[li]=it.e;
+    it.lane=li;cluster.push(it);end=cluster.length===1?it.e:Math.max(end,it.e);
+  });
+  if(cluster.length)finish();
+}
+function renderWeekView(){
+  if(drag){weekDirty=true;return;}
+  weekDirty=false;
+  const t=todayISO(),mon=mondayOf(selectedDay),days=WD.map((_,i)=>addDays(mon,i)),wk=weekKeyOf(mon);
+  const inWeek=state.tasks.filter(x=>x.date>=days[0]&&x.date<=days[6]);
+  const diff=Math.round(daysBetween(mondayOf(t),mon)/7);
+  const rel=diff===0?'Diese Woche':diff===1?'Nächste Woche':diff===-1?'Letzte Woche':diff>0?`in ${diff} Wochen`:`vor ${-diff} Wochen`;
+  $('#wkTitle').textContent=weekLabel(mon);
+  $('#wkSub').textContent=`KW ${isoWeek(mon)} · ${rel}`;
+  $('#wkThisBtn').disabled=diff===0;
+  const done=inWeek.filter(x=>x.done).length;
+  const mins=inWeek.reduce((sum,x)=>{if(!x.start||!x.end)return sum;const d=toMin(x.end)-toMin(x.start);return d>0?sum+d:sum;},0);
+  const parts=inWeek.length?[`${inWeek.length} ${inWeek.length===1?'Eintrag':'Einträge'}`,`${done} erledigt`]:['Noch nichts geplant'];
+  if(mins)parts.push(`${String(Math.round(mins/6)/10).replace('.',',')} Std. verplant`);
+  $('#wkSummary').innerHTML=esc(parts.join(' · '))
+    +'<span class="only-desk"> · Klick ins Raster oder zieh einen Zeitraum auf, um etwas einzutragen. Einträge verschiebst du per Ziehen.</span>'
+    +'<span class="only-mob"> · Tipp auf +, um etwas einzutragen.</span>';
+
+  // Stundenbereich: 7–22 Uhr, erweitert sich bei früheren oder späteren Einträgen
+  let h0=7,h1=22;
+  inWeek.forEach(x=>{if(!x.start)return;const sp=spanOf(x);h0=Math.min(h0,Math.floor(sp.s/60));h1=Math.max(h1,Math.ceil(sp.e/60));});
+  h1=Math.min(h1,24);weekRange={h0,h1};
+  const grid=$('#wkGrid');
+  grid.style.setProperty('--rows',String(h1-h0));
+  grid.style.setProperty('--hour',HOUR_PX+'px');
+  const n=new Date(),nowMin=n.getHours()*60+n.getMinutes();
+  let html='<div class="wk-corner"></div>';
+  days.forEach((d,i)=>{
+    const list=inWeek.filter(x=>x.date===d),dn=list.filter(x=>x.done).length,long=F_DAY.format(parseISO(d));
+    html+=`<div class="wk-dh${d===t?' today':''}">
+      <button type="button" class="wk-dname" data-goday="${d}" title="Im Tagesplan öffnen" aria-label="${esc(long)}, im Tagesplan öffnen"><span class="wd-name">${WD[i]}</span><span class="wk-dnum">${dm(d)}</span></button>
+      <span class="wk-dcount" aria-hidden="true">${list.length?`${dn}/${list.length}`:''}</span>
+      <button type="button" class="icon-btn xs" data-add="${d}" aria-label="Eintrag am ${esc(long)} hinzufügen" title="Eintrag hinzufügen">${icon('plus')}</button>
+    </div>`;
+  });
+  html+='<div class="wk-adlabel">ohne Uhrzeit</div>';
+  days.forEach((d,i)=>{
+    const list=sortTasks(inWeek.filter(x=>x.date===d&&!x.start));
+    html+=`<div class="wk-allday${i>4?' weekend':''}" data-adday="${d}">${list.map(x=>
+      `<button type="button" class="wk-chip ${hueCls(x)}${x.done?' done':''}" data-open="${x.id}" title="${esc(x.title)}">${esc(x.title)}</button>`).join('')}</div>`;
+  });
+  html+=`<div class="wk-times" aria-hidden="true">${Array.from({length:h1-h0},(_,k)=>`<span>${pad(h0+k)}:00</span>`).join('')}</div>`;
+  days.forEach((d,i)=>{
+    const items=inWeek.filter(x=>x.date===d&&x.start).map(x=>{const sp=spanOf(x);return{t:x,s:sp.s,e:Math.max(sp.e,sp.s+30)};}).sort((a,b)=>a.s-b.s||b.e-a.e);
+    layoutLanes(items);
+    let col='';
+    items.forEach(it=>{
+      const x=it.t,sp=spanOf(x);
+      const top=(sp.s-h0*60)/60*HOUR_PX,hgt=Math.max((sp.e-sp.s)/60*HOUR_PX,22)-2,w=100/it.n,l=it.lane*w;
+      const tl=x.start+(x.end?'–'+x.end:'');
+      col+=`<button type="button" class="wk-ev ${hueCls(x)}${hgt<36?' short':''}${x.done?' done':''}${isNow(x)?' is-now':''}" data-ev="${x.id}" data-pos="${top.toFixed(1)},${hgt.toFixed(1)},${l.toFixed(3)},${w.toFixed(3)}" title="${esc(tl+' · '+x.title)}" aria-label="${esc(`${tl} Uhr, ${x.title}${x.done?', erledigt':''}`)}" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown Alt+ArrowLeft Alt+ArrowRight"><span class="wk-time">${tl}</span><span class="wk-title">${esc(x.title)}</span>${x.end?'<span class="wk-resize" aria-hidden="true"></span>':''}</button>`;
+    });
+    if(d===t&&nowMin>=h0*60&&nowMin<h1*60)col+=`<div class="wk-nowline" data-top="${((nowMin-h0*60)/60*HOUR_PX-1).toFixed(1)}"></div>`;
+    html+=`<div class="wk-col${i>4?' weekend':''}${d===t?' today':''}" data-col="${d}">${col}</div>`;
+  });
+  grid.innerHTML=html;
+  paint(grid);
+
+  // Handy: Tage als Liste
+  $('#wkList').innerHTML=days.map(d=>{
+    const list=sortTasks(inWeek.filter(x=>x.date===d)),dn=list.filter(x=>x.done).length,dt=parseISO(d),long=F_DAY.format(dt);
+    return `<section class="wl-day${d===t?' today':''}" aria-label="${esc(long)}">
+      <div class="wl-head">
+        <button type="button" class="wl-name" data-goday="${d}" aria-label="${esc(long)}, im Tagesplan öffnen"><span class="wl-wd">${F_WDAY.format(dt)}</span><span class="wl-date">${dm(d)}</span></button>
+        <span class="wk-dcount">${list.length?`${dn}/${list.length}`:''}</span>
+        <button type="button" class="icon-btn sm" data-add="${d}" aria-label="Eintrag am ${esc(long)} hinzufügen">${icon('plus')}</button>
+      </div>
+      ${list.length?`<ul class="wl-items">${list.map(x=>`<li class="wl-item${x.done?' done':''}${isNow(x)?' is-now':''}" data-id="${x.id}">
+        <input type="checkbox" class="check" data-act="toggle" ${x.done?'checked':''} aria-label="Erledigt: ${esc(x.title)}">
+        <button type="button" class="wl-open" data-open="${x.id}">${timeLabel(x)}<span class="wl-title">${esc(x.title)}</span>${x.category?chip(x.category):''}</button>
+      </li>`).join('')}</ul>`:'<p class="wl-free">Noch frei</p>'}
+    </section>`;
+  }).join('');
+
+  const ta=$('#weekNotes');
+  if(document.activeElement!==ta){ta.value=state.weeks[wk]||'';ta.dataset.week=wk;}
+}
+function flashEv(id,focus){
+  const el=$$(`#view-woche [data-ev="${id}"],#view-woche [data-open="${id}"]`).find(x=>x.offsetParent);
+  if(!el)return;
+  if(el.matches('.wk-ev')){el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash');}
+  if(focus)el.focus({preventScroll:true});
+}
+function moveTask(t,date,s,e,kind){
+  const snap=snapshot();
+  t.date=date;t.start=hm(s);if(e!=null)t.end=hm(e);delete t.demo;
+  if(editingTaskId===t.id)resetTaskForm();
+  save();renderAll();
+  toast(kind==='resize'?`Neue Zeit: ${t.start}–${t.end} Uhr`:`Verschoben auf ${F_DAY.format(parseISO(date))}, ${t.start} Uhr`,()=>restore(snap));
+}
+
+/* Eingabe-Dialog */
+let dlgId=null,dlgReturn=null,dlgFocus=null;
+function openEntry(o){
+  const dlg=$('#entryDlg');
+  if(dlg.open)return;
+  const t=o.id?findTask(o.id):null;
+  if(o.id&&!t)return;
+  dlgId=t?t.id:null;dlgFocus=null;dlgReturn=document.activeElement;
+  $('#dlgForm').reset();
+  fillGoalSelect($('#dGoal'),t?t.goalId||'':'');
+  $('#dlgTitle').textContent=t?'Eintrag bearbeiten':'Neuer Eintrag';
+  setSubmit($('#dSubmit'),!!t,'Eintragen');
+  $('#dTitle').value=t?t.title:'';
+  $('#dDate').value=t?t.date:(o.date||selectedDay);
+  $('#dStart').value=t?t.start:(o.start||'');
+  $('#dEnd').value=t?t.end:(o.end||'');
+  $('#dStart').dataset.prev=$('#dStart').value;
+  $('#dCat').value=t?t.category:'';
+  ({hoch:$('#dPrioH'),mittel:$('#dPrioM'),niedrig:$('#dPrioN')})[t?t.priority:'mittel'].checked=true;
+  $('#dNote').value=t?t.note:'';
+  $('#dDone').checked=!!(t&&t.done);
+  $('#dDoneRow').hidden=!t;
+  $('#dDelete').hidden=!t;
+  setErr('dTitle','dTitleErr','');setErr('dEnd','dEndErr','');
+  if(typeof dlg.showModal==='function')dlg.showModal();else dlg.setAttribute('open','');
+  $('#dTitle').focus();
+}
+function closeEntry(){
+  const dlg=$('#entryDlg');
+  if(typeof dlg.close==='function')dlg.close();else{dlg.removeAttribute('open');onEntryClosed();}
+}
+function onEntryClosed(){
+  const r=dlgReturn,f=dlgFocus;
+  dlgId=null;dlgReturn=null;dlgFocus=null;
+  if(f){flashEv(f,true);if(document.activeElement&&document.activeElement!==document.body)return;}
+  if(r&&r.isConnected&&r.offsetParent){r.focus({preventScroll:true});return;}
+  if(view==='woche')$('#wkNewBtn').focus({preventScroll:true});
+}
+function submitEntry(e){
+  e.preventDefault();
+  const data={
+    title:$('#dTitle').value.trim(),
+    date:isISO($('#dDate').value)?$('#dDate').value:selectedDay,
+    start:$('#dStart').value,
+    end:$('#dEnd').value,
+    category:$('#dCat').value.trim(),
+    priority:(document.querySelector('input[name="dPrio"]:checked')||{}).value||'mittel',
+    goalId:$('#dGoal').value||null,
+    note:$('#dNote').value.trim()
+  };
+  let bad=false;
+  if(!data.title){setErr('dTitle','dTitleErr','Bitte trag ein, was ansteht.');bad=true;}else setErr('dTitle','dTitleErr','');
+  if(data.end&&!data.start){setErr('dEnd','dEndErr','Gib auch an, wann es beginnt, oder lass „Bis“ leer.');bad=true;}
+  else if(data.start&&data.end&&data.end<=data.start){setErr('dEnd','dEndErr','Das Ende muss nach dem Beginn liegen.');bad=true;}
+  else setErr('dEnd','dEndErr','');
+  if(bad){($('#dTitle').getAttribute('aria-invalid')?$('#dTitle'):$('#dEnd')).focus();return;}
+  let t=dlgId&&findTask(dlgId),msg;
+  if(t){
+    Object.assign(t,data);t.done=$('#dDone').checked;delete t.demo;
+    if(editingTaskId===t.id)resetTaskForm();
+    msg='Änderungen gespeichert';
+  }else{
+    t=normTask(Object.assign({id:uid(),created:Date.now(),done:false},data));
+    state.tasks.push(t);
+    msg=`Eingetragen: ${F_DAY.format(parseISO(t.date))}${t.start?', '+t.start+' Uhr':''}`;
+  }
+  if(mondayOf(t.date)!==mondayOf(selectedDay))selectedDay=t.date;
+  save();renderAll();
+  dlgFocus=t.id;
+  closeEntry();
+  toast(msg);
+}
+
+/* ---------- Navigation ---------- */
+function setView(v){
+  if(!VIEWS.includes(v))v='uebersicht';
+  view=v;
+  VIEWS.forEach(x=>{$('#view-'+x).hidden=x!==v;});
+  $$('.tab').forEach(b=>{const on=b.dataset.view===v;b.setAttribute('aria-selected',on?'true':'false');b.tabIndex=on?0:-1;});
+}
+function go(v){
+  if(location.hash!=='#'+v){try{history.replaceState(null,'','#'+v);}catch(e){location.hash=v;}}
+  setView(v);
+}
+function setDay(d){
+  if(!isISO(d))return;
+  selectedDay=d;
+  renderDay();
+}
+function focusGoal(id){
+  goalFilter='alle';goalQuery='';
+  $('#goalSearch').value='';$('#gfAll').checked=true;
+  go('ziele');renderGoals();
+  const row=$(`#goalBody tr[data-id="${id}"]`);
+  if(row){
+    row.scrollIntoView({block:'center',behavior:reduceMotion()?'auto':'smooth'});
+    row.classList.remove('flash');void row.offsetWidth;row.classList.add('flash');
+  }
+}
+function flashRow(sel){
+  const row=$(sel);if(!row)return;
+  row.classList.add('flash');
+}
+
+/* ---------- Meldungen ---------- */
+let toastTimer=null;
+function toast(msg,undo){
+  const el=$('#toast'),b=$('#toastUndo');
+  $('#toastMsg').textContent=msg;
+  b.hidden=!undo;
+  b.onclick=undo?()=>{hideToast();undo();}:null;
+  el.hidden=false;
+  requestAnimationFrame(()=>el.classList.add('show'));
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(hideToast,undo?7000:3200);
+}
+function hideToast(){
+  const el=$('#toast');
+  el.classList.remove('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>{if(!el.classList.contains('show'))el.hidden=true;},220);
+}
+
+/* ---------- Eingabemaske: Tagesplan ---------- */
+function setErr(inputId,errId,msg){
+  const inp=$('#'+inputId),err=$('#'+errId);
+  if(msg){inp.setAttribute('aria-invalid','true');err.textContent=msg;err.hidden=false;}
+  else{inp.removeAttribute('aria-invalid');err.textContent='';err.hidden=true;}
+}
+function setSubmit(btn,editing,label){btn.innerHTML=icon(editing?'check':'plus')+(editing?'Änderungen speichern':label);}
+function resetTaskForm(){
+  editingTaskId=null;
+  $('#taskForm').reset();
+  $('#tDate').value=selectedDay;formDay=selectedDay;
+  $('#tPrioM').checked=true;
+  $('#tGoal').value='';
+  setErr('tTitle','tTitleErr','');setErr('tEnd','tEndErr','');
+  $('#taskFormTitle').textContent='Neuer Eintrag';
+  setSubmit($('#tSubmit'),false,'Eintragen');
+  $('#tCancel').textContent='Leeren';
+  $('#taskPanel').classList.remove('editing');
+  $$('#taskBody tr.is-editing').forEach(r=>r.classList.remove('is-editing'));
+}
+function startEditTask(id){
+  const t=findTask(id);if(!t)return;
+  if(view!=='tagesplan')go('tagesplan');
+  if(selectedDay!==t.date){selectedDay=t.date;}
+  editingTaskId=id;
+  renderLists();renderDay();
+  $('#tTitle').value=t.title;
+  $('#tDate').value=t.date;
+  $('#tStart').value=t.start;
+  $('#tEnd').value=t.end;
+  $('#tCat').value=t.category;
+  ({hoch:$('#tPrioH'),mittel:$('#tPrioM'),niedrig:$('#tPrioN')})[t.priority].checked=true;
+  $('#tGoal').value=t.goalId||'';
+  $('#tNote').value=t.note;
+  setErr('tTitle','tTitleErr','');setErr('tEnd','tEndErr','');
+  $('#taskFormTitle').textContent='Eintrag bearbeiten';
+  setSubmit($('#tSubmit'),true);
+  $('#tCancel').textContent='Abbrechen';
+  $('#taskPanel').classList.add('editing');
+  if(window.matchMedia('(max-width: 1023px)').matches)$('#taskPanel').scrollIntoView({block:'start',behavior:reduceMotion()?'auto':'smooth'});
+  $('#tTitle').focus({preventScroll:true});
+}
+function submitTask(e){
+  e.preventDefault();
+  const data={
+    title:$('#tTitle').value.trim(),
+    date:isISO($('#tDate').value)?$('#tDate').value:selectedDay,
+    start:$('#tStart').value,
+    end:$('#tEnd').value,
+    category:$('#tCat').value.trim(),
+    priority:(document.querySelector('input[name="tPrio"]:checked')||{}).value||'mittel',
+    goalId:$('#tGoal').value||null,
+    note:$('#tNote').value.trim()
+  };
+  let bad=false;
+  if(!data.title){setErr('tTitle','tTitleErr','Bitte trag ein, was ansteht.');bad=true;}else setErr('tTitle','tTitleErr','');
+  if(data.end&&!data.start){setErr('tEnd','tEndErr','Gib auch an, wann es beginnt, oder lass „Bis“ leer.');bad=true;}
+  else if(data.start&&data.end&&data.end<=data.start){setErr('tEnd','tEndErr','Das Ende muss nach dem Beginn liegen.');bad=true;}
+  else setErr('tEnd','tEndErr','');
+  if(bad){($('#tTitle').getAttribute('aria-invalid')?$('#tTitle'):$('#tEnd')).focus();return;}
+  let id;
+  if(editingTaskId&&findTask(editingTaskId)){
+    const t=findTask(editingTaskId);
+    Object.assign(t,data);delete t.demo;id=t.id;
+    toast('Änderungen gespeichert');
+  }else{
+    const t=normTask(Object.assign({id:uid(),created:Date.now(),done:false},data));
+    state.tasks.push(t);id=t.id;
+    toast(data.date===selectedDay?'Eintrag hinzugefügt':`Eingetragen für ${F_DAY.format(parseISO(data.date))}`);
+  }
+  selectedDay=data.date;
+  if(taskFilter==='erledigt'){taskFilter='alle';$('#tfAll').checked=true;}
+  save();resetTaskForm();renderAll();
+  flashRow(`#taskBody tr[data-id="${id}"]`);
+  $('#tTitle').focus({preventScroll:true});
+}
+function toggleTask(id){
+  const t=findTask(id);if(!t)return;
+  t.done=!t.done;
+  save();renderAll();
+  const again=$(`#view-${view} [data-id="${id}"] [data-act="toggle"]`);
+  if(again)again.focus({preventScroll:true});
+}
+function deleteTask(id){
+  const t=findTask(id);if(!t)return;
+  const snap=snapshot();
+  state.tasks=state.tasks.filter(x=>x.id!==id);
+  if(editingTaskId===id)resetTaskForm();
+  save();renderAll();
+  toast(`„${short(t.title)}“ gelöscht`,()=>restore(snap));
+}
+function parseQuick(s){
+  s=s.trim();
+  const m=s.match(/^(\d{1,2})(?:[:.](\d{2})\s*(?:uhr)?|\s*uhr)(?:\s*(?:-|–|bis)\s*(\d{1,2})(?:[:.](\d{2}))?\s*(?:uhr)?)?\s+(.+)$/i);
+  if(m){
+    const h=+m[1],mi=+(m[2]||0);
+    if(h<24&&mi<60){
+      let end='';
+      if(m[3]!=null){const eh=+m[3],em=+(m[4]||0);if(eh<24&&em<60)end=`${pad(eh)}:${pad(em)}`;}
+      const start=`${pad(h)}:${pad(mi)}`;
+      return{start,end:end&&end>start?end:'',title:m[5].trim()};
+    }
+  }
+  return{start:'',end:'',title:s};
+}
+
+/* ---------- Eingabemaske: Ziele ---------- */
+function resetGoalForm(){
+  editingGoalId=null;
+  $('#goalForm').reset();
+  $('#gHorM').checked=true;
+  $('#gStatus').value='offen';
+  $('#gProgress').value=0;
+  $('#gProgressOut').textContent='0 %';
+  setErr('gTitle','gTitleErr','');setErr('gDue','gDueErr','');
+  $('#goalFormTitle').textContent='Neues Ziel';
+  setSubmit($('#gSubmit'),false,'Ziel anlegen');
+  $('#gCancel').textContent='Leeren';
+  $('#goalPanel').classList.remove('editing');
+  $$('#goalBody tr.is-editing').forEach(r=>r.classList.remove('is-editing'));
+}
+function startEditGoal(id){
+  const g=findGoal(id);if(!g)return;
+  if(view!=='ziele')go('ziele');
+  editingGoalId=id;
+  renderGoals();
+  $('#gTitle').value=g.title;
+  $('#gArea').value=g.area;
+  ({kurz:$('#gHorK'),mittel:$('#gHorM'),lang:$('#gHorL')})[g.horizon].checked=true;
+  $('#gStart').value=g.start;
+  $('#gDue').value=g.due;
+  $('#gStatus').value=g.status;
+  $('#gProgress').value=g.progress;
+  $('#gProgressOut').textContent=g.progress+' %';
+  $('#gMeasure').value=g.measure;
+  $('#gNext').value=g.next;
+  setErr('gTitle','gTitleErr','');setErr('gDue','gDueErr','');
+  $('#goalFormTitle').textContent='Ziel bearbeiten';
+  setSubmit($('#gSubmit'),true);
+  $('#gCancel').textContent='Abbrechen';
+  $('#goalPanel').classList.add('editing');
+  if(window.matchMedia('(max-width: 1023px)').matches)$('#goalPanel').scrollIntoView({block:'start',behavior:reduceMotion()?'auto':'smooth'});
+  $('#gTitle').focus({preventScroll:true});
+}
+function submitGoal(e){
+  e.preventDefault();
+  const data={
+    title:$('#gTitle').value.trim(),
+    area:$('#gArea').value.trim(),
+    horizon:(document.querySelector('input[name="gHor"]:checked')||{}).value||'mittel',
+    start:$('#gStart').value,
+    due:$('#gDue').value,
+    status:$('#gStatus').value,
+    progress:clamp(+$('#gProgress').value||0,0,100),
+    measure:$('#gMeasure').value.trim(),
+    next:$('#gNext').value.trim()
+  };
+  let bad=false;
+  if(!data.title){setErr('gTitle','gTitleErr','Bitte beschreib dein Ziel in ein paar Worten.');bad=true;}else setErr('gTitle','gTitleErr','');
+  if(data.start&&data.due&&data.due<data.start){setErr('gDue','gDueErr','Das Zieldatum liegt vor dem Start.');bad=true;}else setErr('gDue','gDueErr','');
+  if(bad){($('#gTitle').getAttribute('aria-invalid')?$('#gTitle'):$('#gDue')).focus();return;}
+  if(data.status==='erreicht')data.progress=100;
+  let id,wasReached=false;
+  if(editingGoalId&&findGoal(editingGoalId)){
+    const g=findGoal(editingGoalId);
+    wasReached=g.status==='erreicht';
+    Object.assign(g,data);delete g.demo;id=g.id;
+  }else{
+    const g=normGoal(Object.assign({id:uid(),created:Date.now()},data));
+    state.goals.push(g);id=g.id;
+  }
+  const reachedNow=data.status==='erreicht'&&!wasReached;
+  toast(reachedNow?'Ziel erreicht. Glückwunsch!':editingGoalId?'Ziel aktualisiert':'Ziel angelegt');
+  if(goalFilter!=='alle'&&goalFilter!==data.status){goalFilter='alle';$('#gfAll').checked=true;}
+  save();resetGoalForm();renderAll();
+  flashRow(`#goalBody tr[data-id="${id}"]`);
+  $('#gTitle').focus({preventScroll:true});
+}
+function syncGoalAfterProgress(g){
+  if(g.progress>=100&&g.status!=='erreicht'){g.status='erreicht';return true;}
+  if(g.progress<100&&g.status==='erreicht')g.status='aktiv';
+  else if(g.progress>0&&g.status==='offen')g.status='aktiv';
+  return false;
+}
+function stepGoal(id,delta,act){
+  const g=findGoal(id);if(!g)return;
+  g.progress=clamp(g.progress+delta,0,100);
+  const reached=syncGoalAfterProgress(g);
+  delete g.demo;
+  save();renderAll();
+  if(reached)toast('Ziel erreicht. Glückwunsch!');
+  const again=$(`#goalBody tr[data-id="${id}"] [data-act="${act}"]`);
+  if(again)again.focus({preventScroll:true});
+}
+function setGoalStatus(id,status){
+  const g=findGoal(id);if(!g||!STATUS[status])return;
+  const was=g.status;
+  g.status=status;
+  if(status==='erreicht')g.progress=100;
+  delete g.demo;
+  save();renderAll();
+  if(status==='erreicht'&&was!=='erreicht')toast('Ziel erreicht. Glückwunsch!');
+  const again=$(`#goalBody tr[data-id="${id}"] select[data-act="status"]`);
+  if(again)again.focus({preventScroll:true});
+}
+function deleteGoal(id){
+  const g=findGoal(id);if(!g)return;
+  const snap=snapshot();
+  state.goals=state.goals.filter(x=>x.id!==id);
+  state.tasks.forEach(t=>{if(t.goalId===id)t.goalId=null;});
+  if(editingGoalId===id)resetGoalForm();
+  save();renderAll();
+  toast(`Ziel „${short(g.title)}“ gelöscht`,()=>restore(snap));
+}
+
+/* ---------- Daten: Sicherung & Export ---------- */
+/* Gibt true (gespeichert), false (abgelehnt oder Fehler gemeldet) oder 'unavailable' (hier keine Dateien möglich) zurück */
+async function download(name,text,type){
+  // iPhone: über das Teilen-Menü („In Dateien sichern“), weil Downloads dort, vor allem als Home-Bildschirm-App, hängen bleiben können.
+  // Vorher sagt ein kurzer Dialog, wie die Datei auf dem iPhone bleibt (nicht in iCloud Drive).
+  if(!embedded&&IOS&&navigator.canShare&&typeof File==='function'){
+    let file=null;
+    for(const t of [type,'text/plain']){
+      try{const f=new File([text],name,{type:t});if(navigator.canShare({files:[f]})){file=f;break;}}catch(e){}
+    }
+    if(file)return shareFile(file);
+  }
+  if(embedded){
+    if(!downloadsApi)return 'unavailable';
+    try{await downloadsApi.save({filename:name,data:text});return true;}
+    catch(e){
+      const c=e&&e.code;
+      if(c==='declined')return false;
+      if(c==='rate_limited'){toast('Bitte einen Moment warten und dann erneut versuchen.');return false;}
+      return 'unavailable';
+    }
+  }
+  const blob=new Blob([text],{type});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;a.download=name;
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1500);
+  return true;
+}
+/* Teilen-Dialog: navigator.share muss direkt im Klick auf „Weiter“ laufen, sonst lehnt Safari ab */
+let shareJob=null;
+function shareFile(file){
+  return new Promise(resolve=>{
+    const dlg=$('#shareDlg');
+    if(shareJob)shareJob.resolve(false);
+    shareJob={file,resolve,ret:document.activeElement};
+    if(typeof dlg.showModal==='function'){if(!dlg.open)dlg.showModal();}else dlg.setAttribute('open','');
+    $('#sGo').focus();
+  });
+}
+function endShare(result){
+  const job=shareJob;shareJob=null;
+  const dlg=$('#shareDlg');
+  if(dlg.open){if(typeof dlg.close==='function')dlg.close();else dlg.removeAttribute('open');}
+  if(!job)return;
+  const r=job.ret;
+  (r&&r.isConnected&&r.offsetParent?r:$('#dataBtn')).focus({preventScroll:true});
+  job.resolve(result);
+}
+function shareGo(){
+  const job=shareJob;if(!job)return;
+  let p;
+  try{p=navigator.share({files:[job.file]});}catch(e){p=Promise.reject(e);}
+  shareJob=null;
+  const dlg=$('#shareDlg');if(dlg.open){if(typeof dlg.close==='function')dlg.close();else dlg.removeAttribute('open');}
+  const r=job.ret;(r&&r.isConnected&&r.offsetParent?r:$('#dataBtn')).focus({preventScroll:true});
+  p.then(()=>job.resolve('shared'),e=>job.resolve(e&&e.name==='AbortError'?false:'unavailable'));
+}
+
+function csv(rows){
+  return '﻿'+rows.map(r=>r.map(v=>{const s=String(v==null?'':v);return /[;"\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;}).join(';')).join('\r\n');
+}
+function dataAction(a){
+  const stamp=todayISO();
+  const SHARED='Erledigt. Die Datei liegt dort, wo du sie gesichert hast.';
+  const done=msg=>r=>{
+    if(r===true)toast(msg);
+    else if(r==='shared')toast(SHARED);
+    else if(r==='unavailable')toast('Hier können keine Dateien gespeichert werden. Eine Sicherung geht trotzdem: „Daten → Sicherung speichern“.');
+  };
+  if(a==='export-json'){
+    if(embedded&&!downloadsApi){openDataDlg('export');return;}
+    download(`mein-plan-sicherung-${stamp}.json`,JSON.stringify(state,null,2),'application/json').then(r=>{
+      if(r===true)toast('Sicherung gespeichert');
+      else if(r==='shared')toast(SHARED);
+      else if(r==='unavailable')openDataDlg('export');
+    });
+  }else if(a==='import-json'){
+    openDataDlg('import');
+  }else if(a==='export-tasks-csv'){
+    const rows=[['Datum','Von','Bis','Eintrag','Kategorie','Priorität','Ziel','Erledigt','Notiz']];
+    sortTasks(state.tasks).forEach(t=>rows.push([fmtDate(t.date),t.start,t.end,t.title,t.category,PRIO[t.priority],goalTitle(t.goalId),t.done?'ja':'nein',t.note]));
+    download(`tagesplan-${stamp}.csv`,csv(rows),'text/csv;charset=utf-8').then(done('Tagesplan als CSV gespeichert – öffnet sich direkt in Excel'));
+  }else if(a==='export-goals-csv'){
+    const rows=[['Ziel','Bereich','Zeithorizont','Start','Zieldatum','Status','Fortschritt %','Woran messbar','Nächster Schritt']];
+    state.goals.slice().sort(cmpSmart).forEach(g=>rows.push([g.title,g.area,HORIZON[g.horizon],fmtDate(g.start),fmtDate(g.due),STATUS[g.status],g.progress,g.measure,g.next]));
+    download(`ziele-${stamp}.csv`,csv(rows),'text/csv;charset=utf-8').then(done('Ziele als CSV gespeichert – öffnet sich direkt in Excel'));
+  }
+}
+function parseBackup(text){
+  let data;
+  try{data=JSON.parse(String(text).trim());}catch(err){return null;}
+  return data&&Array.isArray(data.tasks)&&Array.isArray(data.goals)?data:null;
+}
+function applyBackup(data){
+  const snap=snapshot();
+  state=normalize(data);
+  save();applyTheme();resetTaskForm();resetGoalForm();renderAll();
+  const n=state.tasks.length,g=state.goals.length;
+  toast(`Sicherung geladen: ${n} ${n===1?'Eintrag':'Einträge'}, ${g} ${g===1?'Ziel':'Ziele'}`,()=>restore(snap));
+}
+
+/* Dialog „Sicherung laden“ (Datei oder eingefügter Text) und „Sicherung als Text“ (wenn hier keine Datei gespeichert werden kann) */
+let xMode='import',xReturn=null;
+function openDataDlg(m){
+  const dlg=$('#dataDlg');
+  if(dlg.open)return;
+  const a=document.activeElement;
+  xMode=m;xReturn=a&&a!==document.body&&a.offsetParent?a:null;
+  const exp=m==='export';
+  $('#xTitle').textContent=exp?'Sicherung als Text':'Sicherung laden';
+  $('#xHint').textContent=exp
+    ?'Hier kann keine Datei gespeichert werden. Kopiere diesen Text und heb ihn gut auf. Über „Daten → Sicherung laden“ fügst du ihn später wieder ein. Achtung: Notizen, Mails und die Zwischenablage werden oft auch auf andere Geräte übertragen, etwa auf den Laptop.'
+    :'Wähle eine Sicherungsdatei oder füge den Text einer Sicherung ein. Dein jetziger Plan wird dadurch ersetzt. Direkt danach kannst du das noch rückgängig machen.';
+  $('#xFile').hidden=exp;
+  $('#xLabel').textContent=exp?'Text der Sicherung':'… oder Text einer Sicherung einfügen';
+  const ta=$('#xText');
+  ta.readOnly=exp;ta.value=exp?JSON.stringify(state):'';
+  ta.placeholder=exp?'':'Beginnt mit {"version"';
+  $('#xSubmit').textContent=exp?'Text kopieren':'Laden';
+  $('#xCancel').textContent=exp?'Schließen':'Abbrechen';
+  setErr('xText','xErr','');
+  if(typeof dlg.showModal==='function')dlg.showModal();else dlg.setAttribute('open','');
+  if(exp){ta.focus({preventScroll:true});ta.setSelectionRange(0,ta.value.length);ta.scrollTop=0;}
+  else $('#xFile').focus();
+}
+function closeDataDlg(){
+  const dlg=$('#dataDlg');
+  if(typeof dlg.close==='function')dlg.close();else{dlg.removeAttribute('open');onDataDlgClosed();}
+}
+function onDataDlgClosed(){
+  const r=xReturn;xReturn=null;
+  $('#xText').value='';
+  (r&&r.isConnected&&r.offsetParent?r:$('#dataBtn')).focus({preventScroll:true});
+}
+async function submitDataDlg(e){
+  e.preventDefault();
+  const ta=$('#xText');
+  if(xMode==='export'){
+    let ok=false;
+    try{await navigator.clipboard.writeText(ta.value);ok=true;}
+    catch(err){ta.focus();ta.setSelectionRange(0,ta.value.length);try{ok=document.execCommand('copy');}catch(_){ok=false;}}
+    if(ok){closeDataDlg();toast('Sicherung kopiert. Füge den Text jetzt dort ein, wo du ihn aufheben willst.');}
+    else setErr('xText','xErr','Automatisch kopieren geht hier nicht. Markiere den ganzen Text und kopiere ihn von Hand.');
+    return;
+  }
+  const txt=ta.value.trim();
+  if(!txt){setErr('xText','xErr','Füge den Text einer Sicherung ein oder wähle oben eine Datei.');ta.focus();return;}
+  const data=parseBackup(txt);
+  if(!data){setErr('xText','xErr','Das ist keine vollständige Sicherung von „Mein Plan“. Kopiere den ganzen Text, vom ersten { bis zum letzten }.');ta.focus();return;}
+  closeDataDlg();applyBackup(data);
+}
+function importFile(e){
+  const f=e.target.files&&e.target.files[0];
+  e.target.value='';
+  if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{
+    const data=parseBackup(r.result);
+    if(!data){setErr('xText','xErr','Diese Datei ist keine Sicherung von „Mein Plan“.');return;}
+    closeDataDlg();applyBackup(data);
+  };
+  r.onerror=()=>setErr('xText','xErr','Die Datei konnte nicht gelesen werden.');
+  r.readAsText(f);
+}
+
+/* ---------- Beispiele ---------- */
+function removeDemo(){
+  const snap=snapshot();
+  const demoGoals=new Set(state.goals.filter(g=>g.demo).map(g=>g.id));
+  state.goals=state.goals.filter(g=>!g.demo);
+  state.tasks=state.tasks.filter(t=>!t.demo);
+  state.tasks.forEach(t=>{if(demoGoals.has(t.goalId))t.goalId=null;});
+  if(state.demoNotes)for(const [d,txt] of Object.entries(state.demoNotes)){const b=isWeekKey(d)?state.weeks:state.notes;if(b[d]===txt)delete b[d];}
+  state.demoNotes=null;state.demoDismissed=true;
+  if(editingTaskId&&!findTask(editingTaskId))resetTaskForm();
+  if(editingGoalId&&!findGoal(editingGoalId))resetGoalForm();
+  save();renderAll();
+  toast('Beispiele entfernt. Dein Plan ist jetzt leer.',()=>restore(snap));
+}
+function keepDemo(){
+  state.tasks.forEach(t=>{delete t.demo;});
+  state.goals.forEach(g=>{delete g.demo;});
+  state.demoNotes=null;state.demoDismissed=true;
+  save();renderAll();
+}
+function loadDemo(){
+  const s=blank();seedDemo(s);
+  state.goals=state.goals.concat(s.goals);
+  state.tasks=state.tasks.concat(s.tasks);
+  Object.keys(s.notes).forEach(d=>{if(!state.notes[d])state.notes[d]=s.notes[d];});
+  Object.keys(s.weeks).forEach(k=>{if(!state.weeks[k])state.weeks[k]=s.weeks[k];});
+  state.demoNotes=s.demoNotes;state.demoDismissed=false;
+  save();renderAll();
+  toast('Beispiele geladen');
+}
+
+/* ---------- Farbschema (online bestimmt die Claude-Oberfläche das Schema) ---------- */
+function applyTheme(){
+  if(embedded)return;
+  const th=state.settings.theme;
+  if(th==='system')document.documentElement.removeAttribute('data-theme');
+  else document.documentElement.setAttribute('data-theme',th);
+}
+
+/* ---------- Ereignisse ---------- */
+function bind(){
+  // Reiter
+  $$('.tab').forEach(b=>b.addEventListener('click',()=>go(b.dataset.view)));
+  $('.tabs').addEventListener('keydown',e=>{
+    if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;
+    const tabs=$$('.tab'),i=tabs.indexOf(document.activeElement);if(i<0)return;
+    const n=tabs[(i+(e.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length];
+    n.focus();go(n.dataset.view);
+  });
+  window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(VIEWS.includes(h))setView(h);});
+  document.addEventListener('click',e=>{
+    const a=e.target.closest('a[data-goal]');
+    if(a){e.preventDefault();focusGoal(a.dataset.goal);return;}
+    const v=e.target.closest('a[data-view]');
+    if(v){e.preventDefault();go(v.dataset.view);window.scrollTo({top:0,behavior:reduceMotion()?'auto':'smooth'});}
+  });
+
+  // Kopf
+  $('#themeBtn').addEventListener('click',()=>{
+    state.settings.theme=THEMES[(THEMES.indexOf(state.settings.theme)+1)%THEMES.length];
+    applyTheme();save();renderHeader();
+  });
+  const dataBtn=$('#dataBtn'),menu=$('#dataMenu');
+  const closeMenu=()=>{menu.hidden=true;dataBtn.setAttribute('aria-expanded','false');};
+  dataBtn.addEventListener('click',e=>{
+    e.stopPropagation();
+    const open=menu.hidden;
+    menu.hidden=!open;dataBtn.setAttribute('aria-expanded',String(open));
+    if(open)menu.querySelector('button').focus();
+  });
+  menu.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;closeMenu();dataAction(b.dataset.act);});
+  menu.addEventListener('keydown',e=>{
+    if(e.key!=='ArrowDown'&&e.key!=='ArrowUp')return;
+    e.preventDefault();
+    const items=$$('button',menu),i=items.indexOf(document.activeElement);
+    items[(i+(e.key==='ArrowDown'?1:-1)+items.length)%items.length].focus();
+  });
+  document.addEventListener('click',e=>{if(!menu.hidden&&!e.target.closest('.menu'))closeMenu();});
+  document.addEventListener('keydown',e=>{
+    if(e.key!=='Escape')return;
+    if(!menu.hidden){closeMenu();dataBtn.focus();return;}
+    if(editingTaskId&&$('#taskForm').contains(document.activeElement)){resetTaskForm();renderDay();}
+    if(editingGoalId&&$('#goalForm').contains(document.activeElement)){resetGoalForm();renderGoals();}
+  });
+  $('#importFile').addEventListener('change',importFile);
+  const sDlg=$('#shareDlg');
+  $('#sGo').addEventListener('click',shareGo);
+  $('#sCancel').addEventListener('click',()=>endShare(false));
+  $('#sClose').addEventListener('click',()=>endShare(false));
+  sDlg.addEventListener('close',()=>{if(shareJob)endShare(false);});
+  let sDownOnBackdrop=false;
+  sDlg.addEventListener('pointerdown',e=>{sDownOnBackdrop=e.target===sDlg;});
+  sDlg.addEventListener('click',e=>{if(e.target===sDlg&&sDownOnBackdrop)endShare(false);sDownOnBackdrop=false;});
+  const xDlg=$('#dataDlg');
+  $('#dataForm').addEventListener('submit',submitDataDlg);
+  $('#xFile').addEventListener('click',()=>$('#importFile').click());
+  $('#xClose').addEventListener('click',closeDataDlg);
+  $('#xCancel').addEventListener('click',closeDataDlg);
+  $('#xText').addEventListener('input',()=>setErr('xText','xErr',''));
+  xDlg.addEventListener('close',onDataDlgClosed);
+  let xDownOnBackdrop=false;
+  xDlg.addEventListener('pointerdown',e=>{xDownOnBackdrop=e.target===xDlg;});
+  xDlg.addEventListener('click',e=>{if(e.target===xDlg&&xDownOnBackdrop)closeDataDlg();xDownOnBackdrop=false;});
+
+  // Beispiele
+  $('#demoRemove').addEventListener('click',removeDemo);
+  $('#demoKeep').addEventListener('click',keepDemo);
+  $('#welcomeImport').addEventListener('click',()=>openDataDlg('import'));
+  $('#welcomeDemo').addEventListener('click',loadDemo);
+  $('#welcomeSkip').addEventListener('click',()=>{state.demoDismissed=true;save();renderAll();$('#quickInput').focus();});
+
+  // Übersicht
+  $('#quickForm').addEventListener('submit',e=>{
+    e.preventDefault();
+    const inp=$('#quickInput'),raw=inp.value.trim();
+    if(!raw){inp.focus();return;}
+    const p=parseQuick(raw);
+    state.tasks.push(normTask({id:uid(),created:Date.now(),date:todayISO(),start:p.start,end:p.end,title:p.title,priority:'mittel'}));
+    inp.value='';
+    save();renderAll();
+    toast(p.start?`Für heute um ${p.start} eingetragen`:'Für heute eingetragen');
+  });
+  $('#todayAgenda').addEventListener('change',e=>{
+    if(e.target.matches('[data-act="toggle"]'))toggleTask(e.target.closest('[data-id]').dataset.id);
+  });
+  $('#todayAgenda').addEventListener('click',e=>{
+    const b=e.target.closest('button[data-act="open"]');if(!b)return;
+    startEditTask(b.closest('[data-id]').dataset.id);
+    window.scrollTo({top:0,behavior:reduceMotion()?'auto':'smooth'});
+  });
+
+  // Tagesplan
+  $('#prevDay').addEventListener('click',()=>setDay(addDays(selectedDay,-1)));
+  $('#nextDay').addEventListener('click',()=>setDay(addDays(selectedDay,1)));
+  $('#todayBtn').addEventListener('click',()=>setDay(todayISO()));
+  $('#dayPicker').addEventListener('change',e=>{if(isISO(e.target.value))setDay(e.target.value);});
+  $('#weekStrip').addEventListener('click',e=>{
+    const b=e.target.closest('[data-day]');if(!b)return;
+    setDay(b.dataset.day);
+    const again=$(`#weekStrip [data-day="${b.dataset.day}"]`);if(again)again.focus();
+  });
+  $('#taskSearch').addEventListener('input',e=>{taskQuery=e.target.value;renderTaskTable();});
+  $$('input[name="tFilter"]').forEach(r=>r.addEventListener('change',()=>{taskFilter=r.value;renderTaskTable();}));
+  $('#taskBody').addEventListener('change',e=>{
+    if(e.target.matches('[data-act="toggle"]'))toggleTask(e.target.closest('tr').dataset.id);
+  });
+  $('#taskBody').addEventListener('click',e=>{
+    const b=e.target.closest('button[data-act]');if(!b)return;
+    const id=b.closest('tr').dataset.id;
+    if(b.dataset.act==='edit')startEditTask(id);
+    else if(b.dataset.act==='del')deleteTask(id);
+  });
+  $('#taskForm').addEventListener('submit',submitTask);
+  $('#tCancel').addEventListener('click',()=>{const was=editingTaskId;resetTaskForm();if(was)renderDay();$('#tTitle').focus();});
+  $('#tTitle').addEventListener('input',()=>{if($('#tTitle').value.trim())setErr('tTitle','tTitleErr','');});
+  ['tStart','tEnd'].forEach(id=>$('#'+id).addEventListener('change',()=>setErr('tEnd','tEndErr','')));
+  let notesTimer=null;
+  $('#dayNotes').addEventListener('input',e=>{
+    const v=e.target.value;
+    if(v.trim())state.notes[selectedDay]=v;else delete state.notes[selectedDay];
+    dirty=true;noteEdit={col:'notes',key:selectedDay};
+    clearTimeout(notesTimer);notesTimer=setTimeout(save,400);
+  });
+  $('#weekNotes').addEventListener('input',e=>{
+    const ta=e.target,k=ta.dataset.week||weekKeyOf(selectedDay),v=ta.value;
+    if(v.trim())state.weeks[k]=v;else delete state.weeks[k];
+    dirty=true;noteEdit={col:'weeks',key:k};
+    clearTimeout(notesTimer);notesTimer=setTimeout(save,400);
+  });
+
+  // Wochenplan
+  $('#toWeekBtn').addEventListener('click',()=>{go('woche');window.scrollTo({top:0,behavior:reduceMotion()?'auto':'smooth'});});
+  $('#prevWeek').addEventListener('click',()=>setDay(addDays(selectedDay,-7)));
+  $('#nextWeek').addEventListener('click',()=>setDay(addDays(selectedDay,7)));
+  $('#wkThisBtn').addEventListener('click',()=>{setDay(todayISO());$('#nextWeek').focus();});
+  $('#wkNewBtn').addEventListener('click',()=>{
+    const t=todayISO(),mon=mondayOf(selectedDay);
+    openEntry({date:t>=mon&&t<=addDays(mon,6)?t:selectedDay});
+  });
+  const wkView=$('#view-woche'),grid=$('#wkGrid');
+  wkView.addEventListener('click',e=>{
+    const g=e.target.closest('[data-goday]');
+    if(g){setDay(g.dataset.goday);go('tagesplan');window.scrollTo({top:0,behavior:reduceMotion()?'auto':'smooth'});return;}
+    const a=e.target.closest('[data-add]');
+    if(a){openEntry({date:a.dataset.add});return;}
+    if(Date.now()-dragEndAt<400)return;
+    const o=e.target.closest('[data-open],[data-ev]');
+    if(o){openEntry({id:o.dataset.open||o.dataset.ev});return;}
+    const ad=e.target.closest('[data-adday]');
+    if(ad){openEntry({date:ad.dataset.adday});return;}
+    const col=e.target.closest('.wk-col');
+    if(col&&e.target===col){
+      const r=col.getBoundingClientRect();
+      const m=clamp(weekRange.h0*60+Math.floor((e.clientY-r.top)/HOUR_PX*2)*30,0,23*60+30);
+      openEntry({date:col.dataset.col,start:hm(m),end:hm(Math.min(m+60,1439))});
+    }
+  });
+  wkView.addEventListener('change',e=>{
+    if(e.target.matches('[data-act="toggle"]'))toggleTask(e.target.closest('[data-id]').dataset.id);
+  });
+  // Ziehen: Eintrag verschieben, Ende ziehen, freien Zeitraum aufziehen
+  grid.addEventListener('pointerdown',e=>{
+    if(e.button!==0||drag)return;
+    const ev=e.target.closest('.wk-ev');
+    if(ev){
+      const t=findTask(ev.dataset.ev);if(!t||!t.start)return;
+      const s=toMin(t.start),en=t.end&&toMin(t.end)>s?toMin(t.end):null;
+      drag={kind:e.target.closest('.wk-resize')&&en!=null?'resize':'move',id:t.id,el:ev,pid:e.pointerId,x0:e.clientX,y0:e.clientY,moved:false,
+        s,e:en,ns:s,ne:en,nd:t.date,col0:ev.parentElement.getBoundingClientRect(),
+        cols:$$('.wk-col',grid).map(c=>({d:c.dataset.col,r:c.getBoundingClientRect()}))};
+      try{ev.setPointerCapture(e.pointerId);}catch(_){}
+      return;
+    }
+    const col=e.target.closest('.wk-col');
+    if(col&&e.target===col&&e.pointerType!=='touch'){
+      drag={kind:'select',col,r:col.getBoundingClientRect(),pid:e.pointerId,x0:e.clientX,y0:e.clientY,moved:false};
+      try{col.setPointerCapture(e.pointerId);}catch(_){}
+    }
+  });
+  grid.addEventListener('pointermove',e=>{
+    if(!drag||e.pointerId!==drag.pid)return;
+    const dx=e.clientX-drag.x0,dy=e.clientY-drag.y0;
+    if(!drag.moved){
+      if(Math.hypot(dx,dy)<5)return;
+      drag.moved=true;grid.classList.add('is-'+drag.kind);
+      if(drag.el)drag.el.classList.add('dragging');
+    }
+    const lo=weekRange.h0*60,top=Math.min(weekRange.h1*60,1440),q=m=>Math.round(m/15)*15;
+    if(drag.kind==='move'){
+      const dur=drag.e!=null?drag.e-drag.s:null;
+      let ns=clamp(drag.s+q(dy/HOUR_PX*60),lo,Math.max(lo,top-(dur!=null?dur:30)));
+      if(dur!=null)ns=Math.min(ns,1439-dur);
+      let ci=drag.cols.findIndex(c=>e.clientX<c.r.right);if(ci<0)ci=drag.cols.length-1;
+      const c=drag.cols[ci];
+      drag.ns=ns;drag.nd=c.d;drag.ne=dur!=null?ns+dur:null;
+      drag.el.style.transform=`translate(${c.r.left-drag.col0.left}px,${(ns-drag.s)/60*HOUR_PX}px)`;
+      drag.el.querySelector('.wk-time').textContent=hm(ns)+(dur!=null?'–'+hm(ns+dur):'');
+    }else if(drag.kind==='resize'){
+      const ne=clamp(drag.e+q(dy/HOUR_PX*60),drag.s+15,Math.min(top,1439));
+      drag.ne=ne;
+      drag.el.style.height=(Math.max((ne-drag.s)/60*HOUR_PX,22)-2)+'px';
+      drag.el.querySelector('.wk-time').textContent=hm(drag.s)+'–'+hm(ne);
+    }else{
+      const toM=y=>lo+(y-drag.r.top)/HOUR_PX*60;
+      const m0=toM(drag.y0),m1=toM(e.clientY);
+      let a=Math.floor(Math.min(m0,m1)/15)*15,b=Math.ceil(Math.max(m0,m1)/15)*15;
+      a=clamp(a,lo,top-15);b=clamp(Math.max(b,a+15),a+15,Math.min(top,1439));
+      drag.a=a;drag.b=b;
+      if(!drag.ghost){drag.ghost=document.createElement('div');drag.ghost.className='wk-ghost';drag.col.appendChild(drag.ghost);}
+      drag.ghost.style.top=((a-lo)/60*HOUR_PX)+'px';
+      drag.ghost.style.height=((b-a)/60*HOUR_PX-2)+'px';
+      drag.ghost.textContent=hm(a)+'–'+hm(b);
+    }
+  });
+  const endDrag=(e,cancel)=>{
+    if(!drag||e.pointerId!==drag.pid)return;
+    const d=drag;drag=null;
+    grid.classList.remove('is-move','is-resize','is-select');
+    if(d.ghost)d.ghost.remove();
+    if(d.el){d.el.classList.remove('dragging');d.el.style.transform='';}
+    if(!d.moved){if(weekDirty)setTimeout(renderWeekView,0);return;}
+    dragEndAt=Date.now();
+    if(cancel){renderWeekView();return;}
+    if(d.kind==='select'){if(weekDirty)renderWeekView();openEntry({date:d.col.dataset.col,start:hm(d.a),end:hm(d.b)});return;}
+    const t=findTask(d.id);
+    if(!t||(d.nd===t.date&&hm(d.ns)===t.start&&(d.ne==null||hm(d.ne)===t.end))){renderWeekView();return;}
+    moveTask(t,d.nd,d.ns,d.ne,d.kind);
+    flashEv(t.id,true);
+  };
+  grid.addEventListener('pointerup',e=>endDrag(e,false));
+  grid.addEventListener('pointercancel',e=>endDrag(e,true));
+  // Tastatur: Alt + Pfeiltasten verschieben einen Eintrag
+  grid.addEventListener('keydown',e=>{
+    const ev=e.target.closest('.wk-ev');
+    if(!ev||!e.altKey||!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key))return;
+    e.preventDefault();
+    const t=findTask(ev.dataset.ev);if(!t||!t.start)return;
+    const s=toMin(t.start),en=t.end&&toMin(t.end)>s?toMin(t.end):null,dur=en!=null?en-s:15;
+    let ns=s,nd=t.date;
+    if(e.key==='ArrowUp')ns=Math.max(0,s-15);
+    else if(e.key==='ArrowDown')ns=Math.min(1439-dur,s+15);
+    else nd=addDays(t.date,e.key==='ArrowLeft'?-1:1);
+    if(ns===s&&nd===t.date)return;
+    if(mondayOf(nd)!==mondayOf(selectedDay))selectedDay=nd;
+    moveTask(t,nd,ns,en!=null?ns+dur:null,'move');
+    flashEv(t.id,true);
+  });
+  // Dialog
+  const dlg=$('#entryDlg');
+  $('#dlgForm').addEventListener('submit',submitEntry);
+  $('#dlgClose').addEventListener('click',closeEntry);
+  $('#dCancel').addEventListener('click',closeEntry);
+  $('#dDelete').addEventListener('click',()=>{const id=dlgId;closeEntry();if(id)deleteTask(id);});
+  dlg.addEventListener('close',onEntryClosed);
+  let downOnBackdrop=false;
+  dlg.addEventListener('pointerdown',e=>{downOnBackdrop=e.target===dlg;});
+  dlg.addEventListener('click',e=>{if(e.target===dlg&&downOnBackdrop)closeEntry();downOnBackdrop=false;});
+  $('#dTitle').addEventListener('input',()=>{if($('#dTitle').value.trim())setErr('dTitle','dTitleErr','');});
+  $('#dStart').addEventListener('change',e=>{
+    const st=e.target,en=$('#dEnd'),prev=st.dataset.prev;
+    if(st.value&&prev&&en.value){const dur=toMin(en.value)-toMin(prev);if(dur>0)en.value=hm(Math.min(toMin(st.value)+dur,1439));}
+    st.dataset.prev=st.value;setErr('dEnd','dEndErr','');
+  });
+  $('#dEnd').addEventListener('change',()=>setErr('dEnd','dEndErr',''));
+
+  // Ziele
+  $('#goalSearch').addEventListener('input',e=>{goalQuery=e.target.value;renderGoals();});
+  $$('input[name="gFilter"]').forEach(r=>r.addEventListener('change',()=>{goalFilter=r.value;renderGoals();}));
+  $('#goalHead').addEventListener('click',e=>{
+    const b=e.target.closest('[data-sort]');if(!b)return;
+    const k=b.dataset.sort;
+    goalSort=goalSort.key===k?{key:k,dir:-goalSort.dir}:{key:k,dir:1};
+    renderGoals();
+    $(`#goalHead [data-sort="${k}"]`).focus();
+  });
+  $('#goalBody').addEventListener('click',e=>{
+    const b=e.target.closest('button[data-act]');if(!b)return;
+    const id=b.closest('tr').dataset.id,a=b.dataset.act;
+    if(a==='edit')startEditGoal(id);
+    else if(a==='del')deleteGoal(id);
+    else if(a==='inc')stepGoal(id,10,'inc');
+    else if(a==='dec')stepGoal(id,-10,'dec');
+  });
+  $('#goalBody').addEventListener('change',e=>{
+    if(e.target.matches('select[data-act="status"]'))setGoalStatus(e.target.closest('tr').dataset.id,e.target.value);
+  });
+  $('#goalForm').addEventListener('submit',submitGoal);
+  $('#gCancel').addEventListener('click',()=>{const was=editingGoalId;resetGoalForm();if(was)renderGoals();$('#gTitle').focus();});
+  $('#gTitle').addEventListener('input',()=>{if($('#gTitle').value.trim())setErr('gTitle','gTitleErr','');});
+  ['gStart','gDue'].forEach(id=>$('#'+id).addEventListener('change',()=>setErr('gDue','gDueErr','')));
+  $('#gProgress').addEventListener('input',e=>{
+    const v=+e.target.value,st=$('#gStatus');
+    $('#gProgressOut').textContent=v+' %';
+    if(v>=100&&(st.value==='offen'||st.value==='aktiv'))st.value='erreicht';
+    else if(v<100&&st.value==='erreicht')st.value='aktiv';
+    else if(v>0&&st.value==='offen')st.value='aktiv';
+  });
+  $('#gStatus').addEventListener('change',e=>{
+    if(e.target.value==='erreicht'){$('#gProgress').value=100;$('#gProgressOut').textContent='100 %';}
+  });
+
+  // Speichern beim Verlassen, Uhr
+  // Nur Ungespeichertes schreiben: ein alter Tab soll neuere Einträge aus einem anderen Tab nicht überschreiben
+  const flush=()=>{clearTimeout(notesTimer);if(dirty)save();};
+  window.addEventListener('pagehide',flush);
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flush();else syncFromStorage();});
+  window.addEventListener('pageshow',e=>{if(e.persisted)syncFromStorage();});
+  window.addEventListener('storage',e=>{if(e.key===KEY||e.key===null)syncFromStorage();});
+  setInterval(tick,60000);
+}
+function tick(){
+  const t=todayISO();
+  if(t!==lastToday){if(selectedDay===lastToday)selectedDay=t;lastToday=t;}
+  renderHeader();
+  const a=document.activeElement;
+  if(drag||(a&&a.closest&&a.closest('.tbl,.agenda,.week,.wk-grid,.wk-list')))return;
+  renderOverview();renderDay();
+}
+
+/* ---------- Start ---------- */
+$$('[data-icon]').forEach(el=>el.insertAdjacentHTML('afterbegin',icon(el.dataset.icon)));
+applyTheme();
+bind();
+renderAll();
+resetTaskForm();
+resetGoalForm();
+const h=location.hash.slice(1);
+setView(VIEWS.includes(h)?h:'uebersicht');
+if(embedded){
+  $('#themeBtn').hidden=true;
+  Promise.resolve().then(()=>window.claude.use('downloads')).then(d=>{downloadsApi=d||null;},()=>{});
+}
+save();
+/* Als eigene Webseite: offline nutzbar (Service Worker), auf dem iPhone über den Home-Bildschirm */
+if(!embedded&&/^https?:$/.test(location.protocol)){
+  if(IOS&&!STANDALONE){
+    $('#installNotice').hidden=false;
+    $('#installHide').addEventListener('click',()=>{$('#installNotice').hidden=true;});
+  }
+  if(STANDALONE&&navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+  if('serviceWorker' in navigator&&document.querySelector('link[rel="manifest"]')&&(location.protocol==='https:'||location.hostname==='localhost'))
+    navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+})();
+</script>
+</body>
+</html>
